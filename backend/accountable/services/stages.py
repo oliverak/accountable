@@ -64,12 +64,8 @@ def change_stage(
         values["probability"] = DEFAULT_PROBABILITY[new_stage]
         values["close_date"] = close_date or config.today()
         values["closed_reason"] = closed_reason
-        if new_stage == "won" and main_contact_id is not None:
-            conn.execute(
-                sa.update(db.contacts)
-                .where(db.contacts.c.id == main_contact_id)
-                .values(status="customer", updated_at=config.now())
-            )
+        if new_stage == "won":
+            make_customer(conn, main_contact_id)
     else:
         values["probability"] = probability if probability is not None else DEFAULT_PROBABILITY[new_stage]
         if old_stage in CLOSED_STAGES:
@@ -89,6 +85,17 @@ def change_stage(
         )
     )
     return values
+
+
+def make_customer(conn: Connection, contact_id: int | None) -> None:
+    """C1: the main contact of a Won deal becomes a customer. No contact, no change."""
+    if contact_id is None:
+        return
+    conn.execute(
+        sa.update(db.contacts)
+        .where(db.contacts.c.id == contact_id, db.contacts.c.status != "customer")
+        .values(status="customer", updated_at=config.now())
+    )
 
 
 def column_ids(conn: Connection, stage: str, exclude: int | None = None) -> list[int]:

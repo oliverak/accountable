@@ -144,8 +144,13 @@ export function PipelinePage() {
     if (!deal) return
     if (deal.stage === stage && serverOrder[stage].indexOf(id) === index) return
 
-    move.mutate({ deal, stage, index })
-    if (isClosed(stage) && deal.stage !== stage) setClosing({ deal, stage: stage as 'won' | 'lost' })
+    // The close dialog opens only once the move is saved, so a reason is never saved
+    // against a deal the server still has open (a failed move rolls back instead).
+    const closes = isClosed(stage) && deal.stage !== stage
+    move.mutate(
+      { deal, stage, index },
+      { onSuccess: () => closes && setClosing({ deal, stage: stage as 'won' | 'lost' }) },
+    )
   }
 
   const describe = (id: UniqueIdentifier) => deals.get(Number(id))?.name ?? 'Deal'

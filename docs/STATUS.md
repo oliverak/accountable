@@ -31,6 +31,21 @@ If Playwright reports a missing browser, run `npx playwright install chrome`.
 - 2026-12-05: Phase 5 (Pipeline): stage strip and board (four open columns, narrow muted Won and Lost columns), cards with probability ring, initials and late chip; dnd-kit drag within and across columns by mouse and keyboard (Space, arrows, Space; Escape cancels; Enter opens the deal), "Drop here" placeholder, lifted card; optimistic moves with rollback and a toast, totals from the cache; close dialog after a drop on Won or Lost saves only the reason; Add deal in each open column. Vitest 79 and Playwright 35 pass.
 - 2026-12-05: Phase 6 (Dashboard): Revenue won tile (dark, three headline figures, line chart with soft fill, peak labelled, hover tooltip; "No earlier data to compare" since the sample data covers only 12 months), Open pipeline (value, deals, late, stage bar and legend), Expected revenue (share of open value, closing soonest), tapered sales funnel with stage labels, deals closed bar chart, follow-ups with Done, recent activity with "(deleted)" entries; an empty state for every tile; hidden data tables for screen readers. Seed: this month's won deal now closes before today. Vitest 91 and Playwright 41 pass.
 - 2026-12-05: Phase 7 (finish), automated part: every page checked for console errors and warnings; end-to-end specs for keyboard use, persistence (a newly started server reads the saved data; `npm run seed` restores the sample), empty database and speed (pages 215-507 ms, main actions 120-485 ms). Visual pass at 1280 and 1024 px: removed a sideways scroll at 1024 px, the pipeline board scrolls on its own when narrow, stage legend reflows; the deal form explains that an organization is needed when there is none. pytest 139, Vitest 91, Playwright 68 pass.
+- 2026-12-05: `npm test` confirmed to run pytest, Vitest and Playwright and to exit non-zero when any test fails; documented in `AGENTS.md`. pytest 139, Vitest 91, Playwright 68 pass.
+- 2026-12-05: Review fixes (see the review section below): close dialog waits for a saved move, closed deals keep 100 or 0 probability, a deal added as Won promotes its contact, a cleared probability returns to the default, activity edits keep seconds. pytest 144, Vitest 91, Playwright 69 pass.
+
+## Review of `mvp` against `main` (2026-12-05)
+
+Reviewed with `docs/review.md`. No Important findings. Found (status after the fixes in brackets):
+
+1. Pipeline close dialog opens before the move is saved. If the move fails, the dialog stays open and saving a reason shows "Reason saved" although the server drops it (the deal is still open). Same loss if the reason is saved before the move request finishes. [Fixed: the dialog opens only after the move is saved; e2e test for a failed drop.]
+2. Editing a Won or Lost deal without changing its stage saves any probability typed (rule C1 says 100 or 0). [Fixed: the server keeps 100 or 0; the form shows the probability read-only for Won and Lost.]
+3. Creating a deal straight into Won does not make its main contact a customer; changing the main contact of a Won deal does not either. [Fixed: both now make the contact a customer.]
+4. Clearing the probability field on an edit keeps the old hand-set value instead of returning to the stage default the placeholder shows. [Fixed: a cleared probability returns to the stage default.]
+5. Manual check (success criterion 12) not done yet. [Open: needs a person, see the checklist below.]
+6. `docs/plan.md` progress table says "(not committed)" for every phase; all phases are in commit `7df91d8`. [Fixed: the table names `7df91d8`.]
+7. Nit: `AGENTS.md`, `docs/STATUS.md` and `docs/review.md` changes not committed. [Fixed: committed.]
+8. Nit: editing an activity drops the seconds from its time, so entries in the same minute can swap order. [Fixed: an unchanged time keeps its seconds.]
 
 ## Manual check (success criterion 12)
 

@@ -176,3 +176,47 @@ def test_won_to_lost(client: TestClient, change: ChangeStage) -> None:
     result = change(client, d["id"], "lost", closed_reason="Cancelled")
     assert result["probability"] == 0 and result["closed_reason"] == "Cancelled"
     assert status(client, c["id"]) == "customer"
+
+
+# ---------- review fixes (2026-12-05) ----------
+
+
+def test_closed_deal_probability_cannot_be_edited(client: TestClient) -> None:
+    a = org(client)
+    won = deal(client, a["id"], stage="won")
+    lost = deal(client, a["id"], "Lost one", stage="lost")
+    assert patch_deal(client, won["id"], probability=40)["probability"] == 100
+    assert patch_deal(client, lost["id"], probability=40)["probability"] == 0
+
+
+def test_cleared_probability_returns_to_stage_default(client: TestClient) -> None:
+    a = org(client)
+    d = deal(client, a["id"], stage="proposal", probability=60)
+    assert patch_deal(client, d["id"], probability=None)["probability"] == 50
+    # Leaving probability out of the edit keeps the hand-set value.
+    d = deal(client, a["id"], "Other", stage="proposal", probability=60)
+    assert patch_deal(client, d["id"], name="Renamed")["probability"] == 60
+
+
+def test_deal_created_as_won_promotes_contact(client: TestClient) -> None:
+    a = org(client)
+    c = contact(client, "Ann", status="lead")
+    deal(client, a["id"], stage="won", main_contact_id=c["id"])
+    assert status(client, c["id"]) == "customer"
+
+
+def test_deal_created_as_lost_or_open_keeps_contact(client: TestClient) -> None:
+    a = org(client)
+    c = contact(client, "Ann", status="qualified")
+    deal(client, a["id"], stage="lost", main_contact_id=c["id"])
+    deal(client, a["id"], "Open", stage="proposal", main_contact_id=c["id"])
+    assert status(client, c["id"]) == "qualified"
+
+
+def test_new_main_contact_on_won_deal_becomes_customer(client: TestClient) -> None:
+    a = org(client)
+    first = contact(client, "Ann", status="customer")
+    second = contact(client, "Ben", status="lead")
+    d = deal(client, a["id"], stage="won", main_contact_id=first["id"])
+    patch_deal(client, d["id"], main_contact_id=second["id"])
+    assert status(client, second["id"]) == "customer"

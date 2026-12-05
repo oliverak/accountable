@@ -112,6 +112,20 @@ test('dropping on Lost and skipping the reason keeps the move', async ({ page })
   expect(saved).toMatchObject({ stage: 'lost', probability: 0, closed_reason: null })
 })
 
+test('a drop on Lost that fails to save rolls back and asks for no reason', async ({ page, consoleErrors }) => {
+  const deal = (await board(page)).columns[3].deals[0]
+  await page.route('**/api/deals/*/move', (route) => route.fulfill({ status: 500, body: '{}' }))
+  await page.goto('/pipeline')
+  await keyboardDrag(page, deal.name, ['ArrowRight', 'ArrowRight'])
+  await expectToast(page, `Could not move ${deal.name}. It is back where it was.`)
+  await expect(column(page, 'Negotiation').getByText(deal.name, { exact: true })).toBeVisible()
+  await expect(dialog(page)).toHaveCount(0)
+  // The browser logs the deliberate 500; nothing else may appear.
+  const unexpected = consoleErrors.filter((e) => !e.includes('500'))
+  consoleErrors.length = 0
+  expect(unexpected).toEqual([])
+})
+
 test('reopening a won deal resets probability and clears the reason', async ({ page }) => {
   const won = (await board(page)).columns[4].deals.find((d) => d.name)!
   await page.goto('/pipeline')

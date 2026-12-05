@@ -57,7 +57,14 @@ export function ActivityDialog({ open, onOpenChange, subject, activity }: Props)
       values={values}
       onSubmit={async (output) => {
         if (activity) {
-          await update.mutateAsync({ id: activity.id, ...output })
+          // The time field shows minutes only. If it was not changed, keep the stored
+          // time with its seconds, so entries in the same minute keep their order.
+          const unchanged = form.getValues('occurred_at') === isoToLocalInput(activity.occurred_at)
+          await update.mutateAsync({
+            id: activity.id,
+            ...output,
+            occurred_at: unchanged ? activity.occurred_at : output.occurred_at,
+          })
           toast.show('Activity saved')
         } else {
           const { follow_up_done: _done, ...rest } = output

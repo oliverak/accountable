@@ -63,7 +63,13 @@ export function DealDialog({ open, onOpenChange, deal, initial }: Props) {
       form={form}
       values={deal ? dealValues(deal) : { ...emptyDeal, ...initial }}
       onSubmit={async (values) => {
-        const body = { ...values, closed_reason: isClosed(values.stage) ? values.closed_reason : null }
+        const closed = isClosed(values.stage)
+        const body = {
+          ...values,
+          closed_reason: closed ? values.closed_reason : null,
+          // The server sets a closed deal's probability from its stage.
+          probability: closed ? null : values.probability,
+        }
         if (deal) {
           await update.mutateAsync({ id: deal.id, ...body })
           toast.show('Changes saved')
@@ -89,13 +95,21 @@ export function DealDialog({ open, onOpenChange, deal, initial }: Props) {
       </div>
       <div className="dialog-row">
         <TextField name="value" label="Value ($)" inputMode="decimal" placeholder="12500" />
-        <TextField
-          name="probability"
-          label="Probability (%)"
-          optional
-          inputMode="numeric"
-          placeholder={`${DEFAULT_PROBABILITY[stage]} for ${STAGE_LABELS[stage]}`}
-        />
+        {isClosed(stage) ? (
+          // C1: a closed deal's probability is fixed by its stage, so it is shown, not edited.
+          <div className="field">
+            <label htmlFor="deal-probability-fixed">Probability (%)</label>
+            <input id="deal-probability-fixed" value={DEFAULT_PROBABILITY[stage]} readOnly disabled />
+          </div>
+        ) : (
+          <TextField
+            name="probability"
+            label="Probability (%)"
+            optional
+            inputMode="numeric"
+            placeholder={`${DEFAULT_PROBABILITY[stage]} for ${STAGE_LABELS[stage]}`}
+          />
+        )}
       </div>
       {isClosed(stage) ? (
         <>

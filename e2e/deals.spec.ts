@@ -62,6 +62,9 @@ test('closing a deal in the edit form asks for a reason and applies the rules', 
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await expect(dialog(page).getByLabel(/Reason/)).toHaveCount(0)
   await dialog(page).getByLabel('Stage').selectOption('won')
+  // C1: a closed deal's probability is fixed by its stage.
+  await expect(dialog(page).getByLabel(/Probability/)).toHaveValue('100')
+  await expect(dialog(page).getByLabel(/Probability/)).toBeDisabled()
   await dialog(page).getByLabel(/Reason won/).fill('Strong references')
   await dialog(page).getByRole('button', { name: 'Save changes' }).click()
   await expectToast(page, 'Changes saved')

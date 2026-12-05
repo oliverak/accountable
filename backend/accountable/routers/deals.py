@@ -53,6 +53,9 @@ def create_deal(body: schemas.DealCreate, conn: Conn) -> dict:
     elif values["close_date"] is None:
         values["close_date"] = config.today()
     values["value_cents"] = to_cents(values.pop("value"))
+    if stage == "won":
+        # A deal added as Won makes its main contact a customer, as a move to Won does (C1).
+        stages.make_customer(conn, values["main_contact_id"])
     now = config.now()
     new_id = conn.execute(
         sa.insert(d).values(
@@ -97,13 +100,20 @@ def update_deal(deal_id: int, body: schemas.DealUpdate, conn: Conn) -> dict:
             close_date=changed_close,
             probability=changed_probability,
         )
+    elif new_stage in stages.CLOSED_STAGES:
+        # C1: a closed deal's probability is always its stage's (100 or 0).
+        values["probability"] = stages.DEFAULT_PROBABILITY[new_stage]
     else:
-        if given.get("probability") is not None:
-            values["probability"] = given["probability"]
-        if new_stage not in stages.CLOSED_STAGES:
-            values.pop("closed_reason", None)
+        if "probability" in given:
+            # A cleared probability goes back to the stage default (C3).
+            probability = given["probability"]
+            values["probability"] = stages.DEFAULT_PROBABILITY[new_stage] if probability is None else probability
+        values.pop("closed_reason", None)
 
     conn.execute(sa.update(d).where(d.c.id == deal_id).values(**values, updated_at=config.now()))
+    if new_stage == "won" and new_stage == deal["stage"] and "main_contact_id" in given:
+        # A new main contact on a Won deal becomes a customer too (C1).
+        stages.make_customer(conn, given["main_contact_id"])
     if new_stage != deal["stage"]:
         stages.place(conn, deal_id, deal["stage"], new_stage, None)
     if "name" in given:
