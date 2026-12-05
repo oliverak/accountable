@@ -33,6 +33,7 @@ If Playwright reports a missing browser, run `npx playwright install chrome`.
 - 2026-12-05: Phase 7 (finish), automated part: every page checked for console errors and warnings; end-to-end specs for keyboard use, persistence (a newly started server reads the saved data; `npm run seed` restores the sample), empty database and speed (pages 215-507 ms, main actions 120-485 ms). Visual pass at 1280 and 1024 px: removed a sideways scroll at 1024 px, the pipeline board scrolls on its own when narrow, stage legend reflows; the deal form explains that an organization is needed when there is none. pytest 139, Vitest 91, Playwright 68 pass.
 - 2026-12-05: `npm test` confirmed to run pytest, Vitest and Playwright and to exit non-zero when any test fails; documented in `AGENTS.md`. pytest 139, Vitest 91, Playwright 68 pass.
 - 2026-12-05: Review fixes (see the review section below): close dialog waits for a saved move, closed deals keep 100 or 0 probability, a deal added as Won promotes its contact, a cleared probability returns to the default, activity edits keep seconds. pytest 144, Vitest 91, Playwright 69 pass.
+- 2026-12-05: Docs reorganized for future changes: `intent.md` and `plan.md` moved to `docs/changes/mvp/`; `docs/spec.md` rewritten to describe the whole product as it stands (problem, product, constraints, design decisions, review fixes); `AGENTS.md` points to the spec first and to one folder per change; `docs/review.md` flags code the spec doesn't describe. No code changed.
 
 ## Review of `mvp` against `main` (2026-12-05)
 

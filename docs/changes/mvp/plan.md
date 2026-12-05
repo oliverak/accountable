@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-How to build what `docs/intent.md` asks for and `docs/spec.md` specifies. Requirement IDs (T1, P3, C1 and so on) refer to the spec. The chosen design is Mockup C, `docs/mockups/c-bento.html`.
+How to build what `docs/changes/mvp/intent.md` asks for and `docs/spec.md` specifies. Requirement IDs (T1, P3, C1 and so on) refer to the spec. The chosen design is Mockup C, `docs/mockups/c-bento.html`.
 
 ## Progress
 
