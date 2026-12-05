@@ -6,14 +6,14 @@ How to build what `docs/intent.md` asks for and `docs/spec.md` specifies. Requir
 
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
-| 0. Skeleton | Not started | | |
-| 1. Data layer and sample data | Not started | | |
-| 2. API and business rules | Not started | | |
-| 3. Frontend foundation | Not started | | |
-| 4. Organizations, Contacts, Deals | Not started | | |
-| 5. Pipeline | Not started | | |
-| 6. Dashboard | Not started | | |
-| 7. Finish and manual check | Not started | | |
+| 0. Skeleton | Done | (not committed) | Skeleton runs; pytest 1, Vitest 2, Playwright 2 passing |
+| 1. Data layer and sample data | Done | (not committed) | Schema, settings, seed; pytest 26 passing |
+| 2. API and business rules | Done | (not committed) | Full API and rules; pytest 139 passing |
+| 3. Frontend foundation | Done | (not committed) | Shared UI, API layer, schemas; Vitest 69 passing |
+| 4. Organizations, Contacts, Deals | Done | (not committed) | Lists, forms, record pages, timelines; Playwright 25 passing |
+| 5. Pipeline | Done | (not committed) | Board, drag and drop, close dialog; Playwright 35 passing |
+| 6. Dashboard | Done | (not committed) | All tiles, charts and empty states; Playwright 41 passing |
+| 7. Finish and manual check | Waiting for review | (not committed) | Automated checks and visual pass done; manual check by a person pending (checklist in STATUS.md) |
 
 Status is one of: Not started, In progress, Waiting for review, Done.
 
