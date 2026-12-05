@@ -19,6 +19,18 @@ Each item is a gap or tension in the intent. The spec takes the position shown; 
 11. **Manual probability and reordering.** Moving a card within its own column is not a stage change, so a hand-set probability is kept. Only a change of stage resets it.
 12. **Won with no main contact** changes no contact. Reopening a Won deal does not demote its contact, as the intent states.
 13. **Brand contrast.** Sea Green and Marigold text on light backgrounds fails contrast. Decision: darkened text variants are defined as tokens (below) and the bright colors are used only for fills, chart marks and badges with Midnight text.
+14. **Marigold and Coral look alike.** A palette check shows Qualified (Marigold) and Proposal (Coral), which sit next to each other, are hard to tell apart even with normal color vision. Decision: a stage color never appears without its stage name beside it, in charts, legends, column headers and the stage strip.
+15. **Icon-only navigation.** The chosen design (Mockup C) uses an icon rail with no visible labels, and the user is non-technical. Decision: each rail icon shows its name in a tooltip on hover and on keyboard focus, has an `aria-label`, and the current page's name is always the page title. Revisit if users hesitate between icons.
+16. **Closed columns without an outline.** Mockup C draws the Won and Lost columns with a thin outline, which the brand rules out ("panels are rounded with no outline"). Decision: closed columns use a lighter tint of the page background and reduced-opacity cards instead.
+
+## Design decisions from the mockup review (2026-12-05)
+
+Three mockups of the Dashboard and Pipeline were made in `docs/mockups/`, with screenshots in `docs/mockups/screenshots/`. Decisions:
+
+- **Mockup C, `docs/mockups/c-bento.html`, is the chosen design.** Section 7 describes it. When the spec and the mockup differ, the spec wins.
+- **No stretched empty space in dashboard tiles.** In the mockups, tiles that are shorter than their row neighbor showed a blank lower half. Every tile must either fill its height with useful content (for example the per-stage breakdown under Open pipeline) or the grid must be arranged so tiles are not stretched.
+- **The drop placeholder must read as a drop spot.** In the mockups the empty box in a column (where a dragged card will land) was mistaken for an empty deal card. It appears only while a card is being dragged, uses a dashed Cerulean outline on a light Cerulean tint, has the same height as the dragged card, and shows the text "Drop here". The faded "ghost" card in Mockup C is not used.
+- **Mockups A and B are kept for reference only** and are not built.
 
 ## 1. Scope
 
@@ -53,20 +65,20 @@ IDs are referenced by tests.
 
 ### 2.3 Pipeline
 
-- **P1** Six columns in stage order. Won and Lost are visually muted (lower-contrast header, tinted background).
-- **P2** Cards show deal name, organization, value, probability, close date and a Late badge when late.
+- **P1** Six columns in stage order. The four open columns share the width equally; Won and Lost are narrower (about 170 px) and visually muted (lighter tint, reduced-opacity cards).
+- **P2** Open-stage cards show deal name, organization, a probability ring, value, close date and the main contact's initials (full name on hover). A late deal's close date shows as a Raspberry chip. Closed-stage cards are compact: name, organization, value and close date.
 - **P3** Dragging a card to another column changes its stage. Dragging within a column or to a specific spot in another column sets its position. The card stays exactly where it was dropped, including after a refresh.
-- **P4** The board header shows open value and open expected revenue. Each column header shows its deal count, total value and expected revenue. All update immediately on drop (optimistic update, rolled back with a toast if the save fails).
+- **P4** Above the board, a stage strip shows one segment per open stage (name, count, value, expected revenue) and a Midnight total segment (open value and expected revenue). Each column header shows its deal count and total value. All update immediately on drop (optimistic update, rolled back with a toast if the save fails).
 - **P5** Each column has an "Add deal" button that opens the deal form with that stage set.
 - **P6** Dropping on Won or Lost opens the close dialog (rule C1). Cancelling the dialog keeps the move and skips the reason. Keyboard dragging is supported (dnd-kit keyboard sensor).
 
 ### 2.4 Dashboard
 
-- **D1** KPI row: Revenue won (last 12 months), Deals won (last 12 months), Open pipeline value, Expected revenue (open deals).
+- **D1** Headline figures: Revenue won, Deals won and Win rate (last 12 months, each with a comparison to the previous 12 months) in the revenue tile; Open pipeline value (with deal count, late count and a per-stage breakdown) and Expected revenue (open deals) in their own tiles.
 - **D2** Line chart: revenue won per month, last 12 months including the current month.
 - **D3** Bar chart: deals won and deals lost per month, same 12 months.
-- **D4** Pipeline visual: horizontal funnel of value by stage (concern 7), plus a stacked bar of open value per open stage.
-- **D5** Follow-ups: open follow-ups, overdue first (Raspberry "Overdue"), then due today and upcoming, each with its contact or deal and a checkbox to mark done.
+- **D4** Pipeline visual: a tapered funnel of value by stage (concern 7), labelled under each stage with its value and its percentage of the previous stage; plus a segmented bar of open value per open stage in the Open pipeline tile.
+- **D5** Follow-ups: open follow-ups, overdue first ("7d overdue" in Raspberry), then due today and upcoming, each with its type, its contact or deal, and a "Done" button that marks it done.
 - **D6** Recent activity: the 10 most recent activities of any type, including stage changes and unlinked entries.
 - **D7** Every figure is computed from current data on each load. With no data, each card shows an empty state instead of a blank chart.
 
@@ -191,26 +203,39 @@ The brand guidelines take priority over general design guidance. Light mode only
 | `--coral` | `#F78C6B` | fills, chart series 3 |
 | `--cerulean` | `#118AB2` | information, chart series 4 (white text) |
 | `--raspberry` | `#EF476F` | late, overdue, destructive actions (white text) |
-| `--radius` | 12px panels, 8px controls, 999px badges | |
+| `--radius` | 16px tiles and columns, 12px cards and rail items, 10px controls, 999px badges | |
 | `--shadow` | `0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.06)` | panels lift with shadow, never an outline |
 
-Fonts: Instrument Sans for all UI text; JetBrains Mono for money, percentages, counts, dates in tables and IDs (with tabular figures so columns align); Instrument Serif only for the dashboard greeting line and empty-state headlines.
+Fonts: Instrument Sans for all UI text; JetBrains Mono for money, percentages, counts, dates in tables and IDs (with tabular figures so columns align); Instrument Serif italic only for the short note beside each page title and for empty-state headlines.
 
 Stage colors: New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won muted Sea Green tint, Lost muted Raspberry tint (concern 2). Contact status: Lead Marigold, Qualified Cerulean, Customer Sea Green.
 
 ### 7.2 Layout
 
-- Left sidebar (Midnight background, Sea Mist text) with the Accountable wordmark and the five sections; the active item is a Sea Green pill.
-- Main area on `--bg`, 32 px padding, page title at 28 px semibold, primary action at top right.
-- No single-edge borders on panels and no rule across the top of the page. Tables separate rows with whitespace and a very light row hover, not lines on every row.
-- Gradients used sparingly: only a soft fill under the revenue line chart.
+The layout follows Mockup C (`docs/mockups/c-bento.html`).
+
+- **Icon rail.** A 76 px rail on the page background, no panel behind it. At the top, the Accountable mark (Midnight rounded square with a Sea Green "A"). Below, one 48 px icon button per section. The active item is a white rounded tile with a soft shadow and a small Sea Green dot. Each icon has a tooltip and an `aria-label` (concern 15).
+- **Header row.** Page title at 26 px semibold, followed by a short Instrument Serif italic note (today's date on the dashboard, the open deal count on the pipeline). Search and the page's actions sit at the right; the primary action is a Sea Green button.
+- **Tiles.** White tiles with 16 px radius and the soft shadow, no outline. A 12-column grid with 14 px gaps. Tiles never show stretched empty space (see the mockup review decisions).
+- One dark tile per screen at most: the dashboard's revenue tile uses a Midnight background with Sea Mist and white text.
+- No single-edge borders or stripes on panels, cards or list items, and no rule across the top of the page. State is shown with a small colored dot or a chip instead. Tables separate rows with whitespace and a very light row hover.
+- Gradients used sparingly: only the soft fill under the revenue line chart.
 
 ### 7.3 Screens
 
-- **Dashboard.** Greeting line in Instrument Serif with today's date. KPI row of four cards with large mono figures and a small trend versus the previous 12 months. Below, a two-thirds width revenue line chart beside a one-third funnel; then the won/lost bar chart beside the open-pipeline stacked bar; then follow-ups beside recent activity. Charts use brand colors, light gridlines, Midnight axis labels and tooltips with currency.
+- **Dashboard.** A bento grid, top to bottom:
+  - Row 1: the **Revenue won** tile (8 columns, Midnight): Revenue won, Deals won and Win rate as large mono figures with their comparison in light Sea Green, then the revenue line chart in Sea Green with a soft fill and the highest month labelled. Beside it (4 columns), two stacked white tiles: **Open pipeline** (value, deal count, late count in Raspberry, a segmented stage bar and a two-column stage legend with values) and **Expected revenue** (value, a Marigold bar showing its share of open value, and a short list of the open deals closing soonest so the tile has no empty space).
+  - Row 2: **Sales funnel** (7 columns): a tapered funnel with one band per stage, New to Won, and under it each stage's name, value and percentage of the previous stage. **Deals closed** (5 columns): grouped bars of won (Sea Green) and lost (Raspberry) per month with a legend.
+  - Row 3: **Follow-ups** (6 columns): rows on a light tint, each with a status dot (Raspberry overdue, Marigold today, Sea Mist upcoming), the text, type and linked record, the due state, and a "Done" button. **Recent activity** (6 columns): each entry has a type icon on a small colored square (Cerulean stage change, Sea Green call, Marigold email, Coral note), the record name in bold, the text, and the time in mono.
+  - Charts use light gridlines, muted mono axis labels, and a hover tooltip with month and value in currency.
 - **Tables.** Toolbar with search (and status filter on Contacts), the table on a white panel, row actions shown on hover and always reachable by keyboard.
 - **Record pages.** Header panel with name, badges and actions; a details panel on the left; linked records and the timeline on the right.
-- **Pipeline.** Horizontal board filling the width, columns 280 px with headers showing stage name, a colored dot, count, total and expected revenue. Cards are white with a small stage-colored dot, not an edge stripe. The dragged card lifts with a stronger shadow; the drop spot shows a placeholder. Won and Lost columns sit at reduced opacity on a tinted background.
+- **Pipeline.**
+  - **Stage strip** across the top, one rounded panel split into segments: New, Qualified, Proposal and Negotiation in their stage colors (each with "Stage · count", value and "Exp." expected revenue), then a Midnight segment with open value and expected revenue. Segments are flat blocks, not chevrons.
+  - **Board** filling the width: four equal open columns and two narrow closed columns. Columns are rounded tinted areas (open: a darker tint of the page background; closed: a lighter tint). Column headers show a stage-colored dot, the stage name, the count and the total value.
+  - **Cards** are white, 12 px radius, with the deal name, organization, a 40 px probability ring (Cerulean arc, percentage in mono), the value in mono, the close date (a Raspberry chip when late) and the contact's initials in a small circle. Closed cards are compact and semi-transparent.
+  - **Dragging:** the dragged card lifts with a stronger shadow and a slight tilt. The drop spot is a placeholder the height of the card, with a dashed Cerulean outline on a light Cerulean tint and the text "Drop here", shown only during a drag.
+  - Each open column ends with an "Add deal" button on a light tint.
 - **Dialogs.** Centered white panel, 520 px wide, title, fields in one column, Cancel and a primary button bottom right. Delete dialogs use a Raspberry button labelled "Delete".
 
 ### 7.4 Tone
