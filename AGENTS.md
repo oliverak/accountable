@@ -9,6 +9,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STATUS.md`: what's done so far
 - `docs/STANDARDS.md`: what's done so far
 - `docs/REVIEW.md`: check changes against it
+- `docs/IMPROVE.md`: follow it at Deploy, after the review fixes and before the merge
 - `docs/changes/<branch name>/`: one folder per change, named after its branch, holding that change's `intent.md` (why and what) and `plan.md` (how it gets built)
 
 Read only the current change's folder, the one named after the branch you're on. The other folders are history: what they say may since have been changed, and `docs/spec.md` wins. A change that alters the product also updates `docs/spec.md`, so it still describes the whole product once the change merges.
