@@ -7,4 +7,7 @@ configure({ asyncUtilTimeout: 5000 })
 
 afterEach(() => {
   cleanup()
+  // A test that switches to dark mode must not leave the next one in it.
+  localStorage.clear()
+  document.documentElement.removeAttribute('data-mode')
 })

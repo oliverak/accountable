@@ -1,35 +1,118 @@
+/*
+ * Every color in the app (spec 7.1, design decision 24). Light values sit on :root;
+ * dark mode overrides the same names, so components never carry a mode-specific color.
+ */
 :root {
+  /* surfaces */
   --bg: #f0f4f5;
   --panel: #ffffff;
+  --tint: #f6f9f9;
+  --column: #e6edef;
+  --column-closed: #eaf0f1;
+  --card-closed: rgba(255, 255, 255, 0.6);
+  --add-card: rgba(255, 255, 255, 0.55);
+  --track: #eef3f4;
+  --overlay: rgba(4, 35, 46, 0.35);
+  --toast: #073b4c;
+  --tooltip: #04232e;
+
+  /* text */
   --ink: #073b4c;
   --ink-muted: rgba(7, 59, 76, 0.65);
   --ink-faint: rgba(7, 59, 76, 0.4);
-  --sea-green: #06d6a0;
+  --ink-closed: rgba(7, 59, 76, 0.75);
   --sea-green-text: #04866a;
-  --marigold: #ffc145;
   --marigold-text: #9a6a00;
+  --cerulean-text: #118ab2;
+  --raspberry-text: #c8284e;
+
+  /* brand fills, the same in both modes */
+  --midnight: #073b4c;
+  --mist: #cdd8db;
+  --on-fill: #ffffff;
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
   --coral: #f78c6b;
   --cerulean: #118ab2;
   --raspberry: #ef476f;
-  --mist: #cdd8db;
+  --won-tint: #9ee9d2;
+  --lost-tint: #f6a9bb;
+  --cerulean-tint: rgba(17, 138, 178, 0.08);
+  --danger-tint: rgba(239, 71, 111, 0.08);
+
+  /* the Midnight revenue tile (design decision 23) */
+  --hero: #073b4c;
+  --hero-label: rgba(205, 216, 219, 0.75);
+  --hero-muted: rgba(205, 216, 219, 0.7);
+  --hero-accent: #6febc6;
+  --hero-grid: rgba(205, 216, 219, 0.12);
+  --hero-cursor: rgba(205, 216, 219, 0.35);
+
+  /* charts */
+  --chart-axis: rgba(7, 59, 76, 0.6);
+  --chart-grid: rgba(7, 59, 76, 0.08);
+  --chart-hover: rgba(7, 59, 76, 0.04);
+
+  /* lines and shadows */
+  --hairline: rgba(7, 59, 76, 0.12);
+  --hairline-faint: rgba(7, 59, 76, 0.08);
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 16px rgba(7, 59, 76, 0.06);
+  --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.06);
+  --shadow-lift: 0 18px 38px rgba(7, 59, 76, 0.24);
+  --shadow-dialog: 0 24px 64px rgba(7, 59, 76, 0.25);
+  --shadow-toast: 0 12px 32px rgba(7, 59, 76, 0.25);
+  --shadow-tooltip: 0 8px 24px rgba(4, 35, 46, 0.25);
 
   --radius-tile: 16px;
   --radius-card: 12px;
   --radius-control: 10px;
   --radius-badge: 999px;
-  --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 16px rgba(7, 59, 76, 0.06);
 
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-:root {
-  --won-tint: #9ee9d2;
-  --lost-tint: #f6a9bb;
-  --tint: #f6f9f9;
-  --column: #e6edef;
-  --column-closed: #eaf0f1;
-  --raspberry-text: #c8284e;
-  --cerulean-tint: rgba(17, 138, 178, 0.08);
+/* Dark mode (design decision 22): the same names with dark values. Brand fills and the hero tile keep theirs. */
+:root[data-mode='dark'] {
+  color-scheme: dark;
+
+  --bg: #04232e;
+  --panel: #000000;
+  --tint: #0b2730;
+  --column: #021a22;
+  --column-closed: #082e3b;
+  --card-closed: rgba(0, 0, 0, 0.55);
+  --add-card: rgba(0, 0, 0, 0.35);
+  --track: #12323d;
+  --overlay: rgba(4, 35, 46, 0.85);
+  --toast: #000000;
+  --tooltip: #073b4c;
+
+  --ink: #cdd8db;
+  --ink-muted: rgba(205, 216, 219, 0.7);
+  --ink-faint: rgba(205, 216, 219, 0.4);
+  --ink-closed: rgba(205, 216, 219, 0.8);
+  --sea-green-text: #5ee6bf;
+  --marigold-text: #ffd47f;
+  --cerulean-text: #4fb3d9;
+  --raspberry-text: #f47c98;
+
+  --won-tint: #1e5446;
+  --lost-tint: #5a2534;
+  --cerulean-tint: rgba(17, 138, 178, 0.16);
+  --danger-tint: rgba(239, 71, 111, 0.16);
+
+  --chart-axis: rgba(205, 216, 219, 0.7);
+  --chart-grid: rgba(205, 216, 219, 0.12);
+  --chart-hover: rgba(205, 216, 219, 0.06);
+
+  --hairline: rgba(205, 216, 219, 0.16);
+  --hairline-faint: rgba(205, 216, 219, 0.1);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 18px 38px rgba(0, 0, 0, 0.6);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.6);
+  --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-tooltip: 0 8px 24px rgba(0, 0, 0, 0.5);
 }

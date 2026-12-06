@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // The token tests read the theme's CSS as text; other CSS stays unprocessed.
+    css: { include: [/src\/theme\/.*\.css/] },
     include: ['src/**/*.test.{ts,tsx}'],
     // Typing with user-event in jsdom is slow when the machine is busy.
     testTimeout: 15_000,

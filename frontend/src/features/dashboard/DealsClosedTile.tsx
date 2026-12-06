@@ -4,9 +4,9 @@ import { EmptyState } from '../../components/EmptyState'
 import { monthLong, monthShort, plural } from '../../lib/format'
 import { ChartTooltipBox } from './ChartTooltip'
 
-const AXIS = { fill: 'rgba(7, 59, 76, 0.6)', fontSize: 11, fontFamily: 'var(--font-mono)' }
-const WON = '#06D6A0'
-const LOST = '#EF476F'
+const AXIS = { fill: 'var(--chart-axis)', fontSize: 11, fontFamily: 'var(--font-mono)' }
+const WON = 'var(--sea-green)'
+const LOST = 'var(--raspberry)'
 
 /** D3: deals won and lost per month, side by side. */
 export function DealsClosedTile({ months }: { months: Dashboard['months'] }) {
@@ -51,7 +51,7 @@ export function DealsClosedTile({ months }: { months: Dashboard['months'] }) {
                 barGap={2}
                 barCategoryGap="22%"
               >
-                <CartesianGrid vertical={false} stroke="rgba(7, 59, 76, 0.08)" />
+                <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
                 <XAxis
                   dataKey="month"
                   tickFormatter={(m: string) => monthShort(m)[0]}
@@ -68,7 +68,7 @@ export function DealsClosedTile({ months }: { months: Dashboard['months'] }) {
                   tickLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: 'rgba(7, 59, 76, 0.04)' }}
+                  cursor={{ fill: 'var(--chart-hover)' }}
                   content={({ active, payload }) =>
                     active && payload?.length ? (
                       <ChartTooltipBox

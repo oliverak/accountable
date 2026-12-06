@@ -6,12 +6,24 @@ How to build what `docs/changes/dark-mode/intent.md` asks for. `docs/spec.md` al
 
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
-| 1. Every color from a token (light only) | Not started | | |
-| 2. Mode switch and toggle | Not started | | |
-| 3. Dark values on every screen | Not started | | |
-| 4. End-to-end proof, screenshots, docs | Not started | | |
+| 1. Every color from a token (light only) | Waiting for review | not committed | 44 literals moved into tokens; 14 light screenshots identical to the baseline |
+| 2. Mode switch and toggle | Waiting for review | not committed | `mode.ts`, pre-paint script, rail toggle, dark values |
+| 3. Dark values on every screen | Waiting for review | not committed | Contrast tests in both modes; every screen checked in dark; dialog overlay retuned |
+| 4. End-to-end proof, screenshots, docs | Waiting for review | not committed | `e2e/dark-mode.spec.ts` (7 tests); `npm run check` passes: pytest 144, Vitest 252, Playwright 76 |
 
 Status is one of: Not started, In progress, Waiting for review, Done.
+
+On 2026-12-06 the user asked for all four phases in one go, without stopping between them, and to leave the commits to them.
+
+### Differences from the plan
+
+- **Token names.** `--ring-track` became `--track`, because it also colors the dashboard meters and the initials circles. `--midnight` was added for the Midnight fills that are not the hero tile (rail mark, rail tooltip, stage strip total) and for text on Sea Green, Marigold and Coral fills, since `--ink` turns Sea Mist in dark mode. Also added: `--ink-closed`, `--card-closed`, `--add-card`, `--toast`, `--hero-label`, `--hero-muted`, `--hero-grid`, `--hero-cursor`, `--chart-axis` and `--chart-hover`, each holding an exact light value from before, so light mode is unchanged. Spec 7.1 lists them all.
+- **Dialog overlay in dark mode** is `rgba(4,35,46,.85)` instead of the spec's `rgba(0,0,0,.6)`. With the black overlay, the black dialog merged into the black panels behind it.
+- **Toasts** are Midnight in light mode, as before; spec 7.1 had said `--panel`. In dark mode they are black.
+- **The rail is not sticky.** A sticky rail changed text antialiasing in the revenue chart's peak label in light mode (M4). The rail is one screen tall instead, so the toggle shows at the bottom of the first screen.
+- **Vitest reads the theme CSS.** Vitest hands CSS over as empty text, so `vitest.config.ts` now processes `src/theme/*.css` (the color and contrast tests need it); the test checks the CSS is not empty.
+- **Known light-mode contrast gaps.** In light mode, `--ink-muted`, `--chart-axis`, `--cerulean-text`, and `--sea-green-text` and `--marigold-text` on the page background or `--tint`, measure 3.1 to 4.5:1. This predates dark mode, and M4 forbids changing light mode here, so `tokens.test.ts` lists these pairs and holds them at 3:1. A test checks that each listed pair really is below 4.5:1, so the list shrinks when one is fixed. Dark mode passes 4.5:1 on every pair. This deserves a change of its own.
+- **Screenshot comparison** used a Playwright setup in the session's scratch folder, with the toggle hidden. It is not part of the suite, as planned.
 
 ### Working agreement
 

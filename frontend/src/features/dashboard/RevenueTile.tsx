@@ -19,7 +19,7 @@ import {
 } from '../../lib/format'
 import { ChartTooltipBox } from './ChartTooltip'
 
-const AXIS = { fill: 'rgba(205, 216, 219, 0.7)', fontSize: 11, fontFamily: 'var(--font-mono)' }
+const AXIS = { fill: 'var(--hero-muted)', fontSize: 11, fontFamily: 'var(--font-mono)' }
 
 type Props = { revenue: Dashboard['revenue']; months: Dashboard['months'] }
 
@@ -92,11 +92,11 @@ export function RevenueTile({ revenue, months }: Props) {
               <AreaChart data={months} margin={{ top: 22, right: 12, bottom: 0, left: 0 }}>
                 <defs>
                   <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#06D6A0" stopOpacity={0.32} />
-                    <stop offset="100%" stopColor="#06D6A0" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--sea-green)" stopOpacity={0.32} />
+                    <stop offset="100%" stopColor="var(--sea-green)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke="rgba(205, 216, 219, 0.12)" />
+                <CartesianGrid vertical={false} stroke="var(--hero-grid)" />
                 <XAxis
                   dataKey="month"
                   tickFormatter={monthShort}
@@ -112,7 +112,7 @@ export function RevenueTile({ revenue, months }: Props) {
                   width={56}
                 />
                 <Tooltip
-                  cursor={{ stroke: 'rgba(205, 216, 219, 0.35)' }}
+                  cursor={{ stroke: 'var(--hero-cursor)' }}
                   content={({ active, payload }) =>
                     active && payload?.length ? (
                       <ChartTooltipBox
@@ -127,11 +127,16 @@ export function RevenueTile({ revenue, months }: Props) {
                 <Area
                   type="monotone"
                   dataKey="revenue_won"
-                  stroke="#06D6A0"
+                  stroke="var(--sea-green)"
                   strokeWidth={2}
                   fill="url(#revenue-fill)"
                   dot={false}
-                  activeDot={{ r: 5, stroke: '#073B4C', strokeWidth: 2, fill: '#06D6A0' }}
+                  activeDot={{
+                    r: 5,
+                    stroke: 'var(--hero)',
+                    strokeWidth: 2,
+                    fill: 'var(--sea-green)',
+                  }}
                   isAnimationActive={false}
                   label={({
                     x,
@@ -147,7 +152,7 @@ export function RevenueTile({ revenue, months }: Props) {
                         x={x}
                         y={Number(y) - 10}
                         textAnchor="middle"
-                        fill="#fff"
+                        fill="var(--on-fill)"
                         fontSize={12}
                         fontWeight={600}
                         fontFamily="var(--font-mono)"

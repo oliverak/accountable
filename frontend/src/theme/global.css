@@ -20,7 +20,10 @@ body {
   min-width: 0;
 }
 
+/* One screen tall, so the mode toggle at its bottom shows without scrolling. Not sticky:
+   that puts the page on a new layer and changes text antialiasing in light mode (M4). */
 .rail {
+  height: 100vh;
   padding: 18px 0;
   display: flex;
   flex-direction: column;
@@ -32,7 +35,7 @@ body {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-card);
-  background: var(--ink);
+  background: var(--midnight);
   color: var(--sea-green);
   display: grid;
   place-items: center;
@@ -67,6 +70,14 @@ body {
   box-shadow: var(--shadow);
 }
 
+.rail-toggle {
+  margin-top: auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 .rail-item.active::after {
   content: '';
   position: absolute;
@@ -79,8 +90,8 @@ body {
 }
 
 .tooltip {
-  background: var(--ink);
-  color: #fff;
+  background: var(--midnight);
+  color: var(--on-fill);
   font-size: 12px;
   padding: 3px 8px;
   border-radius: 6px;
@@ -173,6 +184,7 @@ a {
 
 .btn-primary {
   background: var(--sea-green);
+  color: var(--midnight);
 }
 
 .btn-ghost {
@@ -192,7 +204,7 @@ a {
 
 .btn-danger {
   background: var(--raspberry);
-  color: #fff;
+  color: var(--on-fill);
 }
 
 .btn-small {
@@ -268,7 +280,7 @@ a {
   border: 0;
   border-radius: var(--radius-control);
   background: var(--tint);
-  box-shadow: inset 0 0 0 1px rgba(7, 59, 76, 0.12);
+  box-shadow: inset 0 0 0 1px var(--hairline);
   padding: 9px 11px;
   font: 14px var(--font-sans);
   color: var(--ink);
@@ -299,7 +311,7 @@ select.input {
 }
 
 .form-error {
-  background: rgba(239, 71, 111, 0.08);
+  background: var(--danger-tint);
   color: var(--raspberry-text);
   border-radius: var(--radius-control);
   padding: 9px 12px;
@@ -321,7 +333,7 @@ select.input {
 .dialog-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(4, 35, 46, 0.35);
+  background: var(--overlay);
   z-index: 40;
 }
 
@@ -336,7 +348,7 @@ select.input {
   overflow: auto;
   background: var(--panel);
   border-radius: var(--radius-tile);
-  box-shadow: 0 24px 64px rgba(7, 59, 76, 0.25);
+  box-shadow: var(--shadow-dialog);
   padding: 22px 24px;
   z-index: 50;
 }
@@ -472,7 +484,7 @@ tr:focus-within .row-actions {
   font-size: 12.5px;
   font-weight: 500;
   background: var(--tint);
-  box-shadow: inset 0 0 0 1px rgba(7, 59, 76, 0.08);
+  box-shadow: inset 0 0 0 1px var(--hairline-faint);
   white-space: nowrap;
 }
 
@@ -485,7 +497,7 @@ tr:focus-within .row-actions {
 .chip-late {
   display: inline-block;
   background: var(--raspberry);
-  color: #fff;
+  color: var(--on-fill);
   border-radius: 6px;
   padding: 1px 6px;
   font: 600 11.5px var(--font-mono);
@@ -495,7 +507,7 @@ tr:focus-within .row-actions {
   width: 22px;
   height: 22px;
   border-radius: var(--radius-badge);
-  background: #eef3f4;
+  background: var(--track);
   display: inline-grid;
   place-items: center;
   font: 600 10px var(--font-sans);
@@ -558,11 +570,11 @@ tr:focus-within .row-actions {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--toast);
+  color: var(--on-fill);
   border-radius: var(--radius-card);
   padding: 12px 14px;
-  box-shadow: 0 12px 32px rgba(7, 59, 76, 0.25);
+  box-shadow: var(--shadow-toast);
   font-size: 13.5px;
 }
 
@@ -597,16 +609,16 @@ tr:focus-within .row-actions {
 }
 
 .tile-dark {
-  background: var(--ink);
+  background: var(--hero);
   color: var(--mist);
 }
 
 .tile-dark h2 {
-  color: #fff;
+  color: var(--on-fill);
 }
 
 .tile-dark .tile-subtitle {
-  color: rgba(205, 216, 219, 0.7);
+  color: var(--hero-muted);
 }
 
 .page-tools {
@@ -852,11 +864,11 @@ a.btn {
 
 .strip-segment {
   padding: 13px 18px;
-  color: var(--ink);
+  color: var(--midnight);
 }
 
 .strip-segment[data-stage='negotiation'] {
-  color: #fff;
+  color: var(--on-fill);
 }
 
 .strip-label {
@@ -876,8 +888,8 @@ a.btn {
 }
 
 .strip-total {
-  background: var(--ink);
-  color: #fff;
+  background: var(--midnight);
+  color: var(--on-fill);
 }
 
 .strip-total .strip-label {
@@ -920,7 +932,7 @@ a.btn {
 }
 
 .board-column.closed .column-header {
-  color: rgba(7, 59, 76, 0.65);
+  color: var(--ink-muted);
 }
 
 .column-title {
@@ -961,7 +973,7 @@ a.btn {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 40px;
   gap: 4px 10px;
-  box-shadow: 0 1px 2px rgba(7, 59, 76, 0.06);
+  box-shadow: var(--shadow-card);
   cursor: grab;
   touch-action: none;
 }
@@ -1015,9 +1027,9 @@ a.btn {
 
 .deal-card.closed {
   display: block;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--card-closed);
   box-shadow: none;
-  color: rgba(7, 59, 76, 0.75);
+  color: var(--ink-closed);
   padding: 9px 10px;
 }
 
@@ -1031,7 +1043,7 @@ a.btn {
 }
 
 .deal-card.lifted {
-  box-shadow: 0 18px 38px rgba(7, 59, 76, 0.24);
+  box-shadow: var(--shadow-lift);
   transform: rotate(1.5deg);
   cursor: grabbing;
   opacity: 1;
@@ -1045,7 +1057,7 @@ a.btn {
   outline-offset: -1.5px;
   display: grid;
   place-items: center;
-  color: var(--cerulean);
+  color: var(--cerulean-text);
   font-size: 12.5px;
   font-weight: 600;
 }
@@ -1053,7 +1065,7 @@ a.btn {
 .add-card {
   margin-top: 8px;
   width: 100%;
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--add-card);
   border: 0;
   color: var(--ink-muted);
   font: 500 13px var(--font-sans);
@@ -1106,24 +1118,24 @@ a.btn {
 
 .figure-label {
   font-size: 12.5px;
-  color: rgba(205, 216, 219, 0.75);
+  color: var(--hero-label);
 }
 
 .figure-value {
   font-weight: 600;
   font-size: 30px;
-  color: #fff;
+  color: var(--on-fill);
   letter-spacing: -0.03em;
 }
 
 .figure-change {
   font-size: 12px;
   font-weight: 500;
-  color: #6febc6;
+  color: var(--hero-accent);
 }
 
 .figure-change.muted-light {
-  color: rgba(205, 216, 219, 0.7);
+  color: var(--hero-muted);
 }
 
 .kpi-stack {
@@ -1161,7 +1173,7 @@ a.btn {
 .stage-meter,
 .share-meter {
   height: 8px;
-  background: #eef3f4;
+  background: var(--track);
   border-radius: var(--radius-badge);
   overflow: hidden;
   display: flex;
@@ -1251,12 +1263,12 @@ a.btn {
 }
 
 .chart-tooltip {
-  background: #04232e;
-  color: #fff;
+  background: var(--tooltip);
+  color: var(--on-fill);
   padding: 8px 10px;
   border-radius: 8px;
   font: 12px/1.5 var(--font-mono);
-  box-shadow: 0 8px 24px rgba(4, 35, 46, 0.25);
+  box-shadow: var(--shadow-tooltip);
 }
 
 .chart-tooltip-title {

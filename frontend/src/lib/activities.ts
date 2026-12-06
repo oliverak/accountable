@@ -10,10 +10,10 @@ export const ACTIVITY_STYLE: Record<
   stage_change: {
     icon: ArrowRightLeft,
     background: 'var(--cerulean)',
-    color: '#fff',
+    color: 'var(--on-fill)',
     label: 'Stage change',
   },
-  call: { icon: Phone, background: 'var(--sea-green)', color: 'var(--ink)', label: 'Call' },
-  email: { icon: Mail, background: 'var(--marigold)', color: 'var(--ink)', label: 'Email' },
-  note: { icon: StickyNote, background: 'var(--coral)', color: 'var(--ink)', label: 'Note' },
+  call: { icon: Phone, background: 'var(--sea-green)', color: 'var(--midnight)', label: 'Call' },
+  email: { icon: Mail, background: 'var(--marigold)', color: 'var(--midnight)', label: 'Email' },
+  note: { icon: StickyNote, background: 'var(--coral)', color: 'var(--midnight)', label: 'Note' },
 }
