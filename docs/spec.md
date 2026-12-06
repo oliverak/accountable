@@ -29,11 +29,11 @@ It has five sections (Dashboard, Organizations, Contacts, Deals, Pipeline) and f
 - It runs locally with one documented command on Mac, Linux and Windows, and needs no internet connection to use.
 - Every change is kept: it's still there after a browser refresh and after a restart.
 - One documented command resets the data to the sample data.
-- Light mode only, designed for laptop and desktop screens.
+- Light mode by default, with a dark mode the user can switch to; designed for laptop and desktop screens.
 
 ## Not in the product
 
-Sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; making Accountable available beyond the computer it runs on.
+Sign-in, user accounts or several users; following the device's own light or dark setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; making Accountable available beyond the computer it runs on.
 
 ## Design decisions
 
@@ -51,17 +51,22 @@ These settle points the requirements below rely on.
 10. **Sample data dates** are generated relative to the day the seed runs, from a fixed random seed, so the data always looks current and is reproducible.
 11. **Manual probability and reordering.** Moving a card within its own column is not a stage change, so a hand-set probability is kept. Only a change of stage resets it.
 12. **Won with no main contact** changes no contact. Reopening a Won deal does not demote its contact.
-13. **Brand contrast.** Sea Green and Marigold text on light backgrounds fails contrast, so darkened text variants are defined as tokens (below) and the bright colors are used only for fills, chart marks and badges with Midnight text.
+13. **Brand contrast.** Sea Green and Marigold text on light backgrounds fails contrast, so darkened text variants are defined as tokens (below) and the bright colors are used only for fills, chart marks and badges with Midnight text. In dark mode the same text tokens take lightened values. Body text and labels meet WCAG AA (4.5:1) in both modes; chart marks, focus rings and large figures meet 3:1.
 14. **Marigold and Coral look alike.** Qualified (Marigold) and Proposal (Coral) sit next to each other and are hard to tell apart, so a stage color never appears without its stage name beside it, in charts, legends, column headers and the stage strip.
 15. **Icon-only navigation.** Each rail icon shows its name in a tooltip on hover and on keyboard focus, has an `aria-label`, and the current page's name is always the page title.
 16. **Closed columns without an outline.** The brand rules out outlines on panels, so closed columns use a lighter tint of the page background and reduced-opacity cards instead.
 17. **Chosen design.** Three mockups of the Dashboard and Pipeline are in `docs/mockups/`, with screenshots in `docs/mockups/screenshots/`. Mockup C, `docs/mockups/c-bento.html`, is the design Accountable follows; section 7 describes it, and where this file and the mockup differ, this file wins. Mockups A and B are kept for reference only.
 18. **No stretched empty space in dashboard tiles.** Every tile either fills its height with useful content (for example the per-stage breakdown under Open pipeline) or the grid is arranged so tiles are not stretched.
 19. **The drop placeholder reads as a drop spot.** It appears only while a card is being dragged, uses a dashed Cerulean outline on a light Cerulean tint, has the same height as the dragged card, and shows the text "Drop here". Mockup C's faded "ghost" card is not used.
+20. **Mode toggle.** A 48 px icon button at the bottom of the icon rail switches between light and dark mode. It shows a moon in light mode and a sun in dark mode. Like the nav icons, it has a tooltip on hover and keyboard focus and an `aria-label` ("Switch to dark mode" or "Switch to light mode"). Being in the rail puts it on every page.
+21. **The mode is kept in the browser.** The choice is saved in the browser's localStorage, not in the database, so it needs no API and `npm run seed` does not reset it. The saved mode is applied before the first paint, so a dark page never flashes light on load. Light mode is used when nothing is saved.
+22. **Dark palette.** Dark mode follows the brand's dark surfaces: a `#04232E` page background, black panels and cards, and Sea Mist ink. Lightened text variants replace the darkened ones (design decision 13). Brand fills (stage colors, buttons, badges, chart series) keep the same colors in both modes.
+23. **Revenue won tile in dark mode.** It stays Midnight `#073B4C`, a little lighter than the black panels around it, so it is still the one hero tile on the dashboard.
+24. **Colors only from tokens.** Every color in the UI, charts included, comes from a token in `theme/tokens.css`. Dark mode only changes token values; components carry no mode-specific colors.
 
 ## 1. Scope
 
-The five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), the four record types, the rules, sample data, the three npm commands (`dev`, `seed`, `test`), light mode on laptop and desktop screens. Everything under "Not in the product" is out of scope.
+The five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), the four record types, the rules, sample data, the three npm commands (`dev`, `seed`, `test`), light and dark modes on laptop and desktop screens. Everything under "Not in the product" is out of scope.
 
 ## 2. Functional requirements
 
@@ -131,6 +136,13 @@ IDs are referenced by tests.
 - **Q4** Every table and the dashboard look intentional with no data: a clear empty state and a way to add the first record (T6, D7).
 - **Q5** Every screen is usable down to 1024 px wide without the page scrolling sideways; the pipeline board scrolls on its own when narrow.
 
+### 2.8 Light and dark mode
+
+- **M1** The rail's mode toggle switches every section between light and dark mode at once, with no reload (design decision 20).
+- **M2** The choice is remembered after a refresh and a restart (design decision 21). The app opens in light mode until the user picks dark.
+- **M3** Everything follows the mode: pages, tiles, tables, the pipeline board and cards, charts and their tooltips, dialogs, toasts, the error panel and empty states.
+- **M4** Light mode looks exactly as it did before dark mode was added, apart from the toggle.
+
 ## 3. Data model
 
 SQLite, defined with SQLAlchemy Core `Table` objects. Foreign keys enabled (`PRAGMA foreign_keys=ON`) with `ON DELETE SET NULL`. Timestamps are UTC ISO strings; dates are `YYYY-MM-DD`. Money is stored as integer cents.
@@ -192,7 +204,7 @@ accountable/
       components/       DataTable, FormDialog, ConfirmDelete, Timeline, StageBadge, Money, EmptyState, layout
       features/         dashboard, organizations, contacts, deals, pipeline (list pages, record pages, dialogs)
       lib/              formatting, dates, deal rules, Zod schemas
-      theme/            tokens.css, global.css, fonts
+      theme/            tokens.css (light and dark values), global.css, fonts, mode (read, apply and save the mode)
     tests via Vitest
   e2e/                  Playwright Test specs and config
   data/                 accountable.db (git-ignored)
@@ -216,25 +228,41 @@ Generated by `seed.py` with a fixed random seed, dates relative to today (design
 
 ## 7. Design
 
-The brand guidelines take priority over general design guidance. Light mode only, laid out for screens 1280 px and wider, usable down to 1024 px.
+The brand guidelines take priority over general design guidance. Light mode by default, with a dark mode (section 2.8). Laid out for screens 1280 px and wider, usable down to 1024 px.
 
 ### 7.1 Tokens
 
-| Token | Value | Use |
-|---|---|---|
-| `--bg` | `#F0F4F5` | page background |
-| `--panel` | `#FFFFFF` | panels, cards, tables, dialogs |
-| `--ink` | `#073B4C` Midnight | body text, headings |
-| `--ink-muted` | Midnight at 65% | secondary text, table headings |
-| `--sea-green` | `#06D6A0` | primary buttons (Midnight text), fills, chart series 1 |
-| `--sea-green-text` | `#04866A` | links and Sea Green text on light backgrounds |
-| `--marigold` | `#FFC145` | fills, chart series 2 |
-| `--marigold-text` | `#9A6A00` | Marigold text on light backgrounds |
-| `--coral` | `#F78C6B` | fills, chart series 3 |
-| `--cerulean` | `#118AB2` | information, chart series 4 (white text) |
-| `--raspberry` | `#EF476F` | late, overdue, destructive actions (white text) |
-| `--radius` | 16px tiles and columns, 12px cards and rail items, 10px controls, 999px badges | |
-| `--shadow` | `0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.06)` | panels lift with shadow, never an outline |
+All colors live in `theme/tokens.css` (design decision 24). The light values sit on `:root`. The dark values override the same token names under `[data-mode="dark"]` on the root element. Every text pairing below meets the contrast rule in design decision 13.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#F0F4F5` | `#04232E` | page background |
+| `--panel` | `#FFFFFF` | `#000000` | panels, cards, tables, dialogs, toasts |
+| `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | body text, headings |
+| `--ink-muted` | Midnight at 65% | Sea Mist at 70% | secondary text, table headings, chart axis labels |
+| `--ink-faint` | Midnight at 40% | Sea Mist at 40% | placeholders and decoration only, never text that must be read |
+| `--mist` | `#CDD8DB` | `#CDD8DB` | text on the Midnight revenue tile, upcoming dot |
+| `--sea-green` | `#06D6A0` | `#06D6A0` | primary buttons (Midnight text), fills, chart series 1 |
+| `--sea-green-text` | `#04866A` | `#5EE6BF` | links and Sea Green text |
+| `--marigold` | `#FFC145` | `#FFC145` | fills, chart series 2 |
+| `--marigold-text` | `#9A6A00` | `#FFD47F` | Marigold text |
+| `--coral` | `#F78C6B` | `#F78C6B` | fills, chart series 3 |
+| `--cerulean` | `#118AB2` | `#118AB2` | information, focus rings, probability arc, chart series 4 (white text) |
+| `--cerulean-text` | `#118AB2` | `#4FB3D9` | Cerulean text, such as "Drop here" |
+| `--cerulean-tint` | Cerulean at 8% | Cerulean at 16% | drop placeholder fill |
+| `--raspberry` | `#EF476F` | `#EF476F` | late, overdue, destructive actions (white text) |
+| `--raspberry-text` | `#C8284E` | `#F47C98` | Raspberry text, such as "7d overdue" |
+| `--won-tint` | `#9EE9D2` | `#1E5446` | Won stage color (Midnight text in light, Sea Mist in dark) |
+| `--lost-tint` | `#F6A9BB` | `#5A2534` | Lost stage color (Midnight text in light, Sea Mist in dark) |
+| `--tint` | `#F6F9F9` | `#0B2730` | row hover, follow-up rows, "Add deal" buttons |
+| `--column` | `#E6EDEF` | `#021A22` | open pipeline columns (darker than the page) |
+| `--column-closed` | `#EAF0F1` | `#082E3B` | closed pipeline columns (lighter than the open ones) |
+| `--ring-track` | `#EEF3F4` | `#12323D` | unfilled part of the probability ring |
+| `--chart-grid` | Midnight at 8% | Sea Mist at 12% | chart gridlines and the bar hover band |
+| `--tooltip` | `#04232E`, white text | `#073B4C`, white text | chart tooltips |
+| `--overlay` | `rgba(4,35,46,.35)` | `rgba(0,0,0,.6)` | dialog backdrop |
+| `--shadow` | `0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.06)` | `0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.35)` | panels lift with shadow, never an outline |
+| `--radius` | 16px tiles and columns, 12px cards and rail items, 10px controls, 999px badges | same | |
 
 Fonts: Instrument Sans for all UI text; JetBrains Mono for money, percentages, counts, dates in tables and IDs (with tabular figures so columns align); Instrument Serif italic only for the short note beside each page title and for empty-state headlines.
 
@@ -244,10 +272,10 @@ Stage colors: New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cer
 
 The layout follows Mockup C (`docs/mockups/c-bento.html`).
 
-- **Icon rail.** A 76 px rail on the page background, no panel behind it. At the top, the Accountable mark (Midnight rounded square with a Sea Green "A"). Below, one 48 px icon button per section. The active item is a white rounded tile with a soft shadow and a small Sea Green dot. Each icon has a tooltip and an `aria-label` (design decision 15).
+- **Icon rail.** A 76 px rail on the page background, no panel behind it. At the top, the Accountable mark (Midnight rounded square with a Sea Green "A"). Below, one 48 px icon button per section. The active item is a panel-colored rounded tile with a soft shadow and a small Sea Green dot. Each icon has a tooltip and an `aria-label` (design decision 15). The mode toggle sits at the bottom of the rail, styled like the nav icons (design decision 20).
 - **Header row.** Page title at 26 px semibold, followed by a short Instrument Serif italic note (today's date on the dashboard, the open deal count on the pipeline). Search and the page's actions sit at the right; the primary action is a Sea Green button.
-- **Tiles.** White tiles with 16 px radius and the soft shadow, no outline. A 12-column grid with 14 px gaps. Tiles never show stretched empty space (see the mockup review decisions).
-- One dark tile per screen at most: the dashboard's revenue tile uses a Midnight background with Sea Mist and white text.
+- **Tiles.** Panel-colored tiles (white in light mode, black in dark mode) with 16 px radius and the soft shadow, no outline. A 12-column grid with 14 px gaps. Tiles never show stretched empty space (see the mockup review decisions).
+- One dark tile per screen at most: the dashboard's revenue tile uses a Midnight background with Sea Mist and white text, in both modes (design decision 23).
 - No single-edge borders or stripes on panels, cards or list items, and no rule across the top of the page. State is shown with a small colored dot or a chip instead. Tables separate rows with whitespace and a very light row hover.
 - Gradients used sparingly: only the soft fill under the revenue line chart.
 
@@ -256,17 +284,17 @@ The layout follows Mockup C (`docs/mockups/c-bento.html`).
 - **Dashboard.** A bento grid, top to bottom:
   - Row 1: the **Revenue won** tile (8 columns, Midnight): Revenue won, Deals won and Win rate as large mono figures with their comparison in light Sea Green, then the revenue line chart in Sea Green with a soft fill and the highest month labelled. Beside it (4 columns), two stacked white tiles: **Open pipeline** (value, deal count, late count in Raspberry, a segmented stage bar and a two-column stage legend with values) and **Expected revenue** (value, a Marigold bar showing its share of open value, and a short list of the open deals closing soonest so the tile has no empty space).
   - Row 2: **Sales funnel** (7 columns): a tapered funnel with one band per stage, New to Won, and under it each stage's name, value and percentage of the previous stage. **Deals closed** (5 columns): grouped bars of won (Sea Green) and lost (Raspberry) per month with a legend.
-  - Row 3: **Follow-ups** (6 columns): rows on a light tint, each with a status dot (Raspberry overdue, Marigold today, Sea Mist upcoming), the text, type and linked record, the due state, and a "Done" button. **Recent activity** (6 columns): each entry has a type icon on a small colored square (Cerulean stage change, Sea Green call, Marigold email, Coral note), the record name in bold, the text, and the time in mono.
+  - Row 3: **Follow-ups** (6 columns): rows on the `--tint` color, each with a status dot (Raspberry overdue, Marigold today, Sea Mist upcoming), the text, type and linked record, the due state, and a "Done" button. **Recent activity** (6 columns): each entry has a type icon on a small colored square (Cerulean stage change, Sea Green call, Marigold email, Coral note), the record name in bold, the text, and the time in mono.
   - Charts use light gridlines, muted mono axis labels, and a hover tooltip with month and value in currency.
-- **Tables.** Toolbar with search (and status filter on Contacts), the table on a white panel, row actions shown on hover and always reachable by keyboard.
+- **Tables.** Toolbar with search (and status filter on Contacts), the table on a panel, row actions shown on hover and always reachable by keyboard.
 - **Record pages.** Header panel with name, badges and actions; a details panel on the left; linked records and the timeline on the right.
 - **Pipeline.**
   - **Stage strip** across the top, one rounded panel split into segments: New, Qualified, Proposal and Negotiation in their stage colors (each with "Stage · count", value and "Exp." expected revenue), then a Midnight segment with open value and expected revenue. Segments are flat blocks, not chevrons.
   - **Board** filling the width: four equal open columns and two narrow closed columns. Columns are rounded tinted areas (open: a darker tint of the page background; closed: a lighter tint). Column headers show a stage-colored dot, the stage name, the count and the total value.
-  - **Cards** are white, 12 px radius, with the deal name, organization, a 40 px probability ring (Cerulean arc, percentage in mono), the value in mono, the close date (a Raspberry chip when late) and the contact's initials in a small circle. Closed cards are compact and semi-transparent.
+  - **Cards** use the panel color, 12 px radius, with the deal name, organization, a 40 px probability ring (Cerulean arc, percentage in mono), the value in mono, the close date (a Raspberry chip when late) and the contact's initials in a small circle. Closed cards are compact and semi-transparent.
   - **Dragging:** the dragged card lifts with a stronger shadow and a slight tilt. The drop spot is a placeholder the height of the card, with a dashed Cerulean outline on a light Cerulean tint and the text "Drop here", shown only during a drag.
-  - Each open column ends with an "Add deal" button on a light tint.
-- **Dialogs.** Centered white panel, 520 px wide, title, fields in one column, Cancel and a primary button bottom right. Delete dialogs use a Raspberry button labelled "Delete".
+  - Each open column ends with an "Add deal" button on the `--tint` color.
+- **Dialogs.** Centered panel, 520 px wide, title, fields in one column, Cancel and a primary button bottom right. Delete dialogs use a Raspberry button labelled "Delete".
 
 ### 7.4 Tone
 
@@ -276,5 +304,5 @@ Short labels in plain business English: "Add deal", "Log activity", "Mark done".
 
 - **Backend (pytest):** stage rules C1 to C4 through PATCH and move, probability reset and manual override, positions after move and reorder, delete impacts and SET NULL behavior, validation errors, dashboard figures against a small known dataset, seed counts and distribution.
 - **Frontend (Vitest):** money and date formatting, late and overdue logic, Zod schemas, expected-revenue sums, DataTable search and sort.
-- **End-to-end (Playwright):** one spec per area: start and land on the dashboard; create, search, sort, edit, delete in each table with refresh checks; contact status filter; drag across and within columns with totals and refresh checks; close dialog and customer promotion; log activity and follow-up, mark done; dashboard reacts to a won deal; validation messages; keyboard use of forms; empty states (against an empty database); no console errors on any page.
-- **Manual pass:** before a change is called done, a person uses what it touches in Chrome, the way a salesperson would, checks each screen by eye and confirms a clean console. Passing tests is necessary, but it isn't enough.
+- **End-to-end (Playwright):** one spec per area: start and land on the dashboard; switch to dark mode, check it holds across sections and after a reload, and switch back (M1, M2); create, search, sort, edit, delete in each table with refresh checks; contact status filter; drag across and within columns with totals and refresh checks; close dialog and customer promotion; log activity and follow-up, mark done; dashboard reacts to a won deal; validation messages; keyboard use of forms; empty states (against an empty database); no console errors on any page.
+- **Manual pass:** before a change is called done, a person uses what it touches in Chrome, the way a salesperson would, checks each screen by eye in both light and dark mode and confirms a clean console. Passing tests is necessary, but it isn't enough.
