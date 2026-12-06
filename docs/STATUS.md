@@ -40,11 +40,13 @@ If Playwright reports a missing browser, run `npx playwright install chrome`.
 - 2026-12-06: Hooks: lefthook pre-commit (formats the staged files and stages the fix, then lint, types and a gitleaks scan of the staged changes; no tests), installed by `npm install` through the `prepare` script. Claude Code hooks: `check:quick` when a turn ends, sending a failure back once (it lets the agent stop when `stop_hook_active` is set); `.env` changes blocked for Edit and Write by path and for any shell command that names `.env`. Each tested with passing and failing cases.
 - 2026-12-06: CI: `.github/workflows/ci.yml`, one `check` job on every push to any branch: gitleaks 8.30.1 (checksum verified) over the history and working tree first, then Node 24 and uv (setup-uv v10.4.2, latest uv), `npm ci`, `uv sync --locked` and `npm run check` with the runner's Google Chrome; on failure it uploads `playwright-report/` and `test-results/`. Playwright also writes an HTML report when `CI` is set. No secrets used. First run on GitHub (commit `acac12b`, branch `harness`) passed: gitleaks scan, then the full `npm run check` including Playwright.
 - 2026-12-06: `docs/IMPROVE.md`: steps to improve the harness at Deploy, after the review fixes and before the merge; `AGENTS.md` points to it.
-- 2026-12-06: Dark mode (`docs/changes/dark-mode/`), all four phases, not yet committed. Every color now comes from a token in `theme/tokens.css` (a unit test fails on any color written elsewhere); dark values under `:root[data-mode='dark']`. The moon or sun toggle at the bottom of the rail saves the mode in localStorage, and a script in `index.html` applies it before the first paint. Light mode is pixel-identical to before on 14 screens (toggle hidden). Contrast checked in both modes by `tokens.test.ts`; light mode has pre-existing gaps below 4.5:1 (see the plan), dark mode has none. Screenshots in `docs/changes/dark-mode/`. `npm run check` passes: pytest 144, Vitest 252, Playwright 76. Manual check in both modes still to do.
+- 2026-12-06: Dark mode (`docs/changes/dark-mode/`), all four phases, commit `6aac14d`. Every color now comes from a token in `theme/tokens.css` (a unit test fails on any color written elsewhere); dark values under `:root[data-mode='dark']`. The moon or sun toggle at the bottom of the rail saves the mode in localStorage, and a script in `index.html` applies it before the first paint. Light mode is pixel-identical to before on 14 screens (toggle hidden). Contrast checked in both modes by `tokens.test.ts`; light mode has pre-existing gaps below 4.5:1 (see the plan), dark mode has none. Screenshots in `docs/changes/dark-mode/`. `npm run check` passes: pytest 144, Vitest 252, Playwright 76. Manual check in both modes still to do (checklist below).
+- 2026-12-06: Dark mode reviewed with `docs/REVIEW.md`: no Important findings (see the review section below).
+- 2026-12-06: Harness improved after the dark-mode review (`docs/IMPROVE.md`). `AGENTS.md` now says how to record commits the person makes, and asks for a manual checklist per change; both were flagged in two reviews in a row. `docs/REVIEW.md` gains a Standards pass. `docs/review.md` was renamed to `docs/REVIEW.md`, the name every reference uses (Linux is case-sensitive). The `docs/STANDARDS.md` pointer in `AGENTS.md` now says what the file is. `docs/IMPROVE.md` now has the agent compare with earlier reviews and record each round here.
 
 ## Review of `mvp` against `main` (2026-12-05)
 
-Reviewed with `docs/review.md`. No Important findings. Found (status after the fixes in brackets):
+Reviewed with `docs/REVIEW.md`. No Important findings. Found (status after the fixes in brackets):
 
 1. Pipeline close dialog opens before the move is saved. If the move fails, the dialog stays open and saving a reason shows "Reason saved" although the server drops it (the deal is still open). Same loss if the reason is saved before the move request finishes. [Fixed: the dialog opens only after the move is saved; e2e test for a failed drop.]
 2. Editing a Won or Lost deal without changing its stage saves any probability typed (rule C1 says 100 or 0). [Fixed: the server keeps 100 or 0; the form shows the probability read-only for Won and Lost.]
@@ -54,6 +56,30 @@ Reviewed with `docs/review.md`. No Important findings. Found (status after the f
 6. `docs/plan.md` progress table says "(not committed)" for every phase; all phases are in commit `7df91d8`. [Fixed: the table names `7df91d8`.]
 7. Nit: `AGENTS.md`, `docs/STATUS.md` and `docs/review.md` changes not committed. [Fixed: committed.]
 8. Nit: editing an activity drops the seconds from its time, so entries in the same minute can swap order. [Fixed: an unchanged time keeps its seconds.]
+
+## Review of `dark-mode` against `main` (2026-12-06)
+
+Reviewed with `docs/REVIEW.md`. No Important findings. Found (status in brackets):
+
+1. Dark-mode Won and Lost stage colors are faint: `--won-tint` 2.41:1 and `--lost-tint` 1.75:1 on black tiles, 1.65:1 and 1.19:1 on the closed columns. Spec design decision 13 says chart marks meet 3:1 in both modes. Light-mode stage fills don't meet that either (Sea Green 1.89:1, Won 1.40:1 on white). `tokens.test.ts` checks marks only for Cerulean, and for Sea Green on the revenue tile. [Open: brighten the dark tints and test them, or narrow decision 13.]
+2. Manual check in both modes not done (spec section 8). [Open: needs a person, see the dark-mode checklist below.] Same finding as in the `mvp` review.
+3. Nit: the plan's progress table said "not committed" for every phase. [Fixed: it names `6aac14d`.] Same finding as in the `mvp` review.
+4. Nit: the dark-mode entry above said "not yet committed". [Fixed.]
+
+## Manual check: dark mode
+
+Not done yet. A person runs `npm run seed`, then `npm run dev`, opens http://localhost:5173 in Chrome with the developer console open, and checks each item. Record the date and findings below.
+
+- [ ] The app opens in light mode and looks as before, apart from the moon at the bottom of the rail
+- [ ] The toggle switches every section at once, with no reload; the moon becomes a sun
+- [ ] Tab reaches the toggle, its tooltip names it, and Enter switches the mode
+- [ ] A refresh, a new tab and a restart of `npm run dev` all keep the mode; a dark page never flashes light on load
+- [ ] `npm run seed` does not reset the mode
+- [ ] In dark mode every screen is readable: dashboard tiles and chart tooltips, tables, record pages, the pipeline board and cards, a drag with its "Drop here" spot, dialogs, toasts, form errors, empty states
+- [ ] In dark mode the revenue tile stays Midnight and still stands out as the one dark tile
+- [ ] The console stays free of errors and warnings throughout
+
+Findings:
 
 ## Manual check (success criterion 12)
 

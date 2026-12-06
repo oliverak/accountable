@@ -6,10 +6,10 @@ How to build what `docs/changes/dark-mode/intent.md` asks for. `docs/spec.md` al
 
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
-| 1. Every color from a token (light only) | Waiting for review | not committed | 44 literals moved into tokens; 14 light screenshots identical to the baseline |
-| 2. Mode switch and toggle | Waiting for review | not committed | `mode.ts`, pre-paint script, rail toggle, dark values |
-| 3. Dark values on every screen | Waiting for review | not committed | Contrast tests in both modes; every screen checked in dark; dialog overlay retuned |
-| 4. End-to-end proof, screenshots, docs | Waiting for review | not committed | `e2e/dark-mode.spec.ts` (7 tests); `npm run check` passes: pytest 144, Vitest 252, Playwright 76 |
+| 1. Every color from a token (light only) | Done | `6aac14d` | 44 literals moved into tokens; 14 light screenshots identical to the baseline |
+| 2. Mode switch and toggle | Done | `6aac14d` | `mode.ts`, pre-paint script, rail toggle, dark values |
+| 3. Dark values on every screen | Done | `6aac14d` | Contrast tests in both modes; every screen checked in dark; dialog overlay retuned |
+| 4. End-to-end proof, screenshots, docs | Done | `6aac14d` | `e2e/dark-mode.spec.ts` (7 tests); `npm run check` passes: pytest 144, Vitest 252, Playwright 76 |
 
 Status is one of: Not started, In progress, Waiting for review, Done.
 
