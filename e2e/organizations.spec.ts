@@ -11,9 +11,15 @@ test('add an organization, find it, edit it, and it survives a reload', async ({
   await expect(page.getByRole('heading', { name: 'Organizations' })).toBeVisible()
   await page.getByRole('button', { name: 'Add organization' }).click()
   await dialog(page).getByLabel('Name').fill('Zephyr Robotics')
-  await dialog(page).getByLabel(/Industry/).fill('Robotics')
-  await dialog(page).getByLabel(/Website/).fill('zephyr.example')
-  await dialog(page).getByLabel(/Website/).press('Enter')
+  await dialog(page)
+    .getByLabel(/Industry/)
+    .fill('Robotics')
+  await dialog(page)
+    .getByLabel(/Website/)
+    .fill('zephyr.example')
+  await dialog(page)
+    .getByLabel(/Website/)
+    .press('Enter')
   await expectToast(page, 'Zephyr Robotics added')
   await expect(row(page, 'Zephyr Robotics')).toContainText('zephyr.example')
 
@@ -50,9 +56,14 @@ test('sort by name and by open value', async ({ page }) => {
   expect(descending).toEqual([...descending].sort((a, b) => b.localeCompare(a)))
 
   await page.getByRole('button', { name: /^Open value/ }).click()
-  const values = (await page.locator('.data-table tbody tr td:nth-child(6)').allInnerTexts()).map(money)
+  const values = (await page.locator('.data-table tbody tr td:nth-child(6)').allInnerTexts()).map(
+    money,
+  )
   expect(values).toEqual([...values].sort((a, b) => a - b))
-  await expect(page.getByRole('columnheader', { name: /Open value/ })).toHaveAttribute('aria-sort', 'ascending')
+  await expect(page.getByRole('columnheader', { name: /Open value/ })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  )
 })
 
 test('the organization page lists its contacts and deals', async ({ page, request }) => {
@@ -60,15 +71,22 @@ test('the organization page lists its contacts and deals', async ({ page, reques
   await page.goto('/organizations')
   await page.getByRole('link', { name: org.name }).click()
   await expect(page.getByRole('heading', { level: 1, name: org.name })).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Contacts' }).getByRole('listitem')).toHaveCount(org.contacts.length)
-  await expect(page.getByRole('list', { name: 'Deals' }).getByRole('listitem')).toHaveCount(org.deals.length)
+  await expect(page.getByRole('list', { name: 'Contacts' }).getByRole('listitem')).toHaveCount(
+    org.contacts.length,
+  )
+  await expect(page.getByRole('list', { name: 'Deals' }).getByRole('listitem')).toHaveCount(
+    org.deals.length,
+  )
 
   await page.getByRole('button', { name: 'Add contact' }).click()
   await expect(dialog(page).getByLabel(/Organization/)).toHaveValue(String(org.id))
   await page.keyboard.press('Escape')
 })
 
-test('deleting an organization explains the impact and unlinks, not deletes', async ({ page, request }) => {
+test('deleting an organization explains the impact and unlinks, not deletes', async ({
+  page,
+  request,
+}) => {
   const org = await (await request.get('/api/organizations/1')).json()
   const impact = await (await request.get('/api/organizations/1/delete-impact')).json()
   await page.goto('/organizations')

@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useEffect, useState } from 'react'
-import type { KeyboardEvent, ReactNode } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
+import type { ReactNode } from 'react'
 import { FormProvider } from 'react-hook-form'
 import type { DefaultValues, FieldValues, Path, UseFormReturn } from 'react-hook-form'
 import { ApiError, errorMessage } from '../api/client'
@@ -38,10 +38,11 @@ export function FormDialog<TValues extends FieldValues, TOutput>({
   const [formError, setFormError] = useState<string | null>(null)
   const onCloseAutoFocus = useReturnFocus(open)
 
+  // Reset only when the dialog opens, not when the caller passes a new `values` object.
+  const resetForm = useEffectEvent(() => form.reset(values))
   useEffect(() => {
-    // Reset only when the dialog opens, not when the caller passes a new `values` object.
-    if (open) form.reset(values)
-  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (open) resetForm()
+  }, [open])
 
   const changeOpen = (next: boolean) => {
     if (!next) setFormError(null)
@@ -60,7 +61,11 @@ export function FormDialog<TValues extends FieldValues, TOutput>({
       let unplaced: string | null = null
       for (const [field, message] of Object.entries(fields)) {
         if (known.has(field)) {
-          form.setError(field as Path<TValues>, { type: 'server', message }, { shouldFocus: !focused })
+          form.setError(
+            field as Path<TValues>,
+            { type: 'server', message },
+            { shouldFocus: !focused },
+          )
           focused = true
         } else {
           unplaced ??= message
@@ -69,13 +74,6 @@ export function FormDialog<TValues extends FieldValues, TOutput>({
       if (!focused) setFormError(unplaced ?? errorMessage(error))
     }
   })
-
-  const onKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && event.target instanceof HTMLTextAreaElement) {
-      event.preventDefault()
-      void submit()
-    }
-  }
 
   return (
     <Dialog.Root open={open} onOpenChange={changeOpen}>
@@ -86,10 +84,12 @@ export function FormDialog<TValues extends FieldValues, TOutput>({
           {description ? (
             <Dialog.Description className="dialog-description">{description}</Dialog.Description>
           ) : (
-            <Dialog.Description className="visually-hidden">Fill in the fields and save.</Dialog.Description>
+            <Dialog.Description className="visually-hidden">
+              Fill in the fields and save.
+            </Dialog.Description>
           )}
           <FormProvider {...form}>
-            <form onSubmit={submit} onKeyDown={onKeyDown} noValidate>
+            <form onSubmit={submit} noValidate>
               <div className="dialog-fields">
                 {formError ? (
                   <div className="form-error" role="alert">
@@ -104,7 +104,11 @@ export function FormDialog<TValues extends FieldValues, TOutput>({
                     Cancel
                   </button>
                 </Dialog.Close>
-                <button type="submit" className="btn btn-primary" disabled={form.formState.isSubmitting}>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={form.formState.isSubmitting}
+                >
                   {form.formState.isSubmitting ? 'Saving' : submitLabel}
                 </button>
               </div>

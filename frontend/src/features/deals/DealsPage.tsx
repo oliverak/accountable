@@ -30,7 +30,10 @@ const columns: Column<Deal>[] = [
     id: 'contact',
     header: 'Main contact',
     value: (d) => d.main_contact_name,
-    cell: (d) => (d.main_contact_id !== null ? <Link to={`/contacts/${d.main_contact_id}`}>{d.main_contact_name}</Link> : null),
+    cell: (d) =>
+      d.main_contact_id !== null ? (
+        <Link to={`/contacts/${d.main_contact_id}`}>{d.main_contact_name}</Link>
+      ) : null,
   },
   {
     id: 'stage',
@@ -40,7 +43,13 @@ const columns: Column<Deal>[] = [
     sortValue: (d) => STAGES.indexOf(d.stage),
     cell: (d) => <StageBadge stage={d.stage} />,
   },
-  { id: 'value', header: 'Value', value: (d) => d.value, align: 'right', cell: (d) => <Money value={d.value} /> },
+  {
+    id: 'value',
+    header: 'Value',
+    value: (d) => d.value,
+    align: 'right',
+    cell: (d) => <Money value={d.value} />,
+  },
   {
     id: 'probability',
     header: 'Probability',
@@ -55,7 +64,8 @@ const columns: Column<Deal>[] = [
     value: (d) => d.expected_revenue,
     align: 'right',
     // Expected revenue counts open deals only (C6).
-    cell: (d) => (isOpen(d.stage) ? <Money value={d.expected_revenue} /> : <span className="muted">-</span>),
+    cell: (d) =>
+      isOpen(d.stage) ? <Money value={d.expected_revenue} /> : <span className="muted">-</span>,
     searchable: false,
   },
   {
@@ -83,7 +93,9 @@ export function DealsPage() {
     <>
       <PageHeader
         title="Deals"
-        note={query.data ? `${open.length} open, ${formatMoneyShort(openValue)} in play` : undefined}
+        note={
+          query.data ? `${open.length} open, ${formatMoneyShort(openValue)} in play` : undefined
+        }
       />
       {query.isPending ? (
         <Loading />
@@ -113,7 +125,11 @@ export function DealsPage() {
         />
       )}
       <DealDialog open={adding} onOpenChange={setAdding} />
-      <DealDialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} deal={editing} />
+      <DealDialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        deal={editing}
+      />
       <DeleteRecordDialog kind="deal" record={deleting} onClose={() => setDeleting(null)} />
     </>
   )

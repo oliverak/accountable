@@ -13,10 +13,19 @@ export function reseed({ empty = false }: { empty?: boolean } = {}) {
 }
 
 // Every spec fails on any browser console error or warning, or uncaught page error,
-// and the browser's clock says it is the morning of TODAY.
+// and the browser's clock says it is TODAY at the real time of day. The server's clock
+// follows the same rule (config.now), so entries logged in the browser and changes made
+// by the server keep their real order at any hour.
+function browserNow(): Date {
+  const now = new Date()
+  const pinned = new Date(`${TODAY}T00:00:00`)
+  pinned.setHours(now.getHours(), now.getMinutes(), now.getSeconds())
+  return pinned
+}
+
 export const test = base.extend<{ consoleErrors: string[] }>({
   page: async ({ page }, use) => {
-    await page.clock.setFixedTime(new Date(`${TODAY}T10:00:00`))
+    await page.clock.setFixedTime(browserNow())
     await use(page)
   },
   consoleErrors: [

@@ -15,7 +15,11 @@ export function RecentActivityTile({ activities }: { activities: Activity[] }) {
         </div>
       </header>
       {activities.length === 0 ? (
-        <EmptyState compact title="No activity yet" text="Calls, emails, notes and stage changes show here." />
+        <EmptyState
+          compact
+          title="No activity yet"
+          text="Calls, emails, notes and stage changes show here."
+        />
       ) : (
         <ol className="recent-activity" aria-label="Recent activity">
           {activities.map((a) => (

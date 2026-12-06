@@ -1,0 +1,12 @@
+# Secrets scan of the working tree (`npm run check:secrets`).
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env, plus installed packages, caches and generated output"
+paths = [
+  '''(^|[\/])\.env$''',
+  '''(^|[\/])(\.git|node_modules|\.venv|__pycache__|\.pytest_cache|\.ruff_cache|test-results|playwright-report|coverage|htmlcov|dist)([\/]|$)''',
+  '''(^|[\/])\.coverage$''',
+  '''^data[\/]''',
+]

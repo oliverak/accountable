@@ -10,8 +10,10 @@ from .stages import column_ids, write_positions
 a, c, d, o = db.activities, db.contacts, db.deals, db.organizations
 
 
-def _count(conn: Connection, table: sa.Table, *where: object) -> int:
-    return conn.execute(sa.select(sa.func.count()).select_from(table).where(*where)).scalar_one()
+def _count(conn: Connection, table: sa.Table, *where: sa.ColumnElement[bool]) -> int:
+    return conn.execute(
+        sa.select(sa.func.count()).select_from(table).where(*where)
+    ).scalar_one()
 
 
 def organization_impact(conn: Connection, org_id: int) -> dict:
@@ -22,7 +24,9 @@ def organization_impact(conn: Connection, org_id: int) -> dict:
         "name": org["name"],
         "contacts": _count(conn, c, c.c.organization_id == org_id),
         "deals": _count(conn, d, d.c.organization_id == org_id),
-        "activities": _count(conn, a, sa.or_(a.c.contact_id.in_(contact_ids), a.c.deal_id.in_(deal_ids))),
+        "activities": _count(
+            conn, a, sa.or_(a.c.contact_id.in_(contact_ids), a.c.deal_id.in_(deal_ids))
+        ),
     }
 
 

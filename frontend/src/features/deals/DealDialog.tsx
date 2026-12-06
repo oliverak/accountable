@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link } from 'react-router'
 import { useContacts, useCreateDeal, useOrganizations, useUpdateDeal } from '../../api/hooks'
-import type { Deal, DealInput, Stage } from '../../api/types'
+import type { Contact, Deal, DealInput, Stage } from '../../api/types'
 import { SelectField, TextAreaField, TextField } from '../../components/Fields'
 import { FormDialog } from '../../components/FormDialog'
 import { useToast } from '../../components/useToast'
@@ -33,6 +33,70 @@ function dealValues(deal: Deal): DealForm {
   }
 }
 
+/** Contacts at the chosen organization come first, then everyone else. */
+function contactOptionsFor(contacts: Contact[], orgId: string | undefined) {
+  const atOrg = (contact: Contact) => Number(String(contact.organization_id) === orgId)
+  return [...contacts]
+    .sort((a, b) => atOrg(b) - atOrg(a))
+    .map((c) => ({
+      value: String(c.id),
+      label: c.organization_name ? `${c.name} (${c.organization_name})` : c.name,
+    }))
+}
+
+function requestBody(values: DealInput): DealInput {
+  const closed = isClosed(values.stage)
+  return {
+    ...values,
+    closed_reason: closed ? values.closed_reason : null,
+    // The server sets a closed deal's probability from its stage.
+    probability: closed ? null : values.probability,
+  }
+}
+
+function ProbabilityField({ stage }: { stage: Stage }) {
+  if (isClosed(stage)) {
+    // C1: a closed deal's probability is fixed by its stage, so it is shown, not edited.
+    return (
+      <div className="field">
+        <label htmlFor="deal-probability-fixed">Probability (%)</label>
+        <input id="deal-probability-fixed" value={DEFAULT_PROBABILITY[stage]} readOnly disabled />
+      </div>
+    )
+  }
+  return (
+    <TextField
+      name="probability"
+      label="Probability (%)"
+      optional
+      inputMode="numeric"
+      placeholder={`${DEFAULT_PROBABILITY[stage]} for ${STAGE_LABELS[stage]}`}
+    />
+  )
+}
+
+/** The reason field of a Won or Lost deal, and what closing it changes. */
+function ClosedFields({ stage, closing }: { stage: Stage; closing: boolean }) {
+  const won = stage === 'won'
+  return (
+    <>
+      <TextAreaField
+        name="closed_reason"
+        label={won ? 'Reason won' : 'Reason lost'}
+        optional
+        placeholder={won ? 'What made them say yes' : 'What made them say no'}
+      />
+      {closing ? (
+        <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
+          Probability becomes {DEFAULT_PROBABILITY[stage]}% and the close date is set to today
+          unless you change it here.
+          {won ? ' The main contact becomes a customer.' : ''}
+        </p>
+      ) : null}
+    </>
+  )
+}
+
 export function DealDialog({ open, onOpenChange, deal, initial }: Props) {
   const form = useForm<DealForm, unknown, DealInput>({
     resolver: zodResolver(dealSchema),
@@ -47,10 +111,7 @@ export function DealDialog({ open, onOpenChange, deal, initial }: Props) {
   const orgId = useWatch({ control: form.control, name: 'organization_id' })
 
   const orgOptions = (organizations.data ?? []).map((o) => ({ value: String(o.id), label: o.name }))
-  // Contacts at the chosen organization come first, then everyone else.
-  const contactOptions = [...(contacts.data ?? [])]
-    .sort((a, b) => Number(String(b.organization_id) === orgId) - Number(String(a.organization_id) === orgId))
-    .map((c) => ({ value: String(c.id), label: c.organization_name ? `${c.name} (${c.organization_name})` : c.name }))
+  const contactOptions = contactOptionsFor(contacts.data ?? [], orgId)
 
   const closing = isClosed(stage) && (!deal || deal.stage !== stage)
 
@@ -63,13 +124,7 @@ export function DealDialog({ open, onOpenChange, deal, initial }: Props) {
       form={form}
       values={deal ? dealValues(deal) : { ...emptyDeal, ...initial }}
       onSubmit={async (values) => {
-        const closed = isClosed(values.stage)
-        const body = {
-          ...values,
-          closed_reason: closed ? values.closed_reason : null,
-          // The server sets a closed deal's probability from its stage.
-          probability: closed ? null : values.probability,
-        }
+        const body = requestBody(values)
         if (deal) {
           await update.mutateAsync({ id: deal.id, ...body })
           toast.show('Changes saved')
@@ -86,8 +141,19 @@ export function DealDialog({ open, onOpenChange, deal, initial }: Props) {
       ) : null}
       <TextField name="name" label="Name" />
       <div className="dialog-row">
-        <SelectField name="organization_id" label="Organization" options={orgOptions} placeholder="Choose an organization" />
-        <SelectField name="main_contact_id" label="Main contact" optional options={contactOptions} placeholder="No main contact" />
+        <SelectField
+          name="organization_id"
+          label="Organization"
+          options={orgOptions}
+          placeholder="Choose an organization"
+        />
+        <SelectField
+          name="main_contact_id"
+          label="Main contact"
+          optional
+          options={contactOptions}
+          placeholder="No main contact"
+        />
       </div>
       <div className="dialog-row">
         <SelectField name="stage" label="Stage" options={STAGE_OPTIONS} />
@@ -95,39 +161,9 @@ export function DealDialog({ open, onOpenChange, deal, initial }: Props) {
       </div>
       <div className="dialog-row">
         <TextField name="value" label="Value ($)" inputMode="decimal" placeholder="12500" />
-        {isClosed(stage) ? (
-          // C1: a closed deal's probability is fixed by its stage, so it is shown, not edited.
-          <div className="field">
-            <label htmlFor="deal-probability-fixed">Probability (%)</label>
-            <input id="deal-probability-fixed" value={DEFAULT_PROBABILITY[stage]} readOnly disabled />
-          </div>
-        ) : (
-          <TextField
-            name="probability"
-            label="Probability (%)"
-            optional
-            inputMode="numeric"
-            placeholder={`${DEFAULT_PROBABILITY[stage]} for ${STAGE_LABELS[stage]}`}
-          />
-        )}
+        <ProbabilityField stage={stage} />
       </div>
-      {isClosed(stage) ? (
-        <>
-          <TextAreaField
-            name="closed_reason"
-            label={stage === 'won' ? 'Reason won' : 'Reason lost'}
-            optional
-            placeholder={stage === 'won' ? 'What made them say yes' : 'What made them say no'}
-          />
-          {closing ? (
-            <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
-              Probability becomes {DEFAULT_PROBABILITY[stage]}% and the close date is set to today unless you change it
-              here.
-              {stage === 'won' ? ' The main contact becomes a customer.' : ''}
-            </p>
-          ) : null}
-        </>
-      ) : null}
+      {isClosed(stage) ? <ClosedFields stage={stage} closing={closing} /> : null}
     </FormDialog>
   )
 }

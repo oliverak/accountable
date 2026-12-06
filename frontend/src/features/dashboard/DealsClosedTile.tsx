@@ -32,14 +32,34 @@ export function DealsClosedTile({ months }: { months: Dashboard['months'] }) {
         ) : null}
       </header>
       {total === 0 ? (
-        <EmptyState compact title="No deals closed yet" text="Won and lost deals show here by month." />
+        <EmptyState
+          compact
+          title="No deals closed yet"
+          text="Won and lost deals show here by month."
+        />
       ) : (
         <>
           <div className="closed-chart" aria-hidden="true">
-            <ResponsiveContainer width="100%" height={210} initialDimension={{ width: 460, height: 210 }}>
-              <BarChart data={months} margin={{ top: 6, right: 4, bottom: 0, left: -18 }} barGap={2} barCategoryGap="22%">
+            <ResponsiveContainer
+              width="100%"
+              height={210}
+              initialDimension={{ width: 460, height: 210 }}
+            >
+              <BarChart
+                data={months}
+                margin={{ top: 6, right: 4, bottom: 0, left: -18 }}
+                barGap={2}
+                barCategoryGap="22%"
+              >
                 <CartesianGrid vertical={false} stroke="rgba(7, 59, 76, 0.08)" />
-                <XAxis dataKey="month" tickFormatter={(m: string) => monthShort(m)[0]} tick={AXIS} axisLine={false} tickLine={false} interval={0} />
+                <XAxis
+                  dataKey="month"
+                  tickFormatter={(m: string) => monthShort(m)[0]}
+                  tick={AXIS}
+                  axisLine={false}
+                  tickLine={false}
+                  interval={0}
+                />
                 <YAxis
                   allowDecimals={false}
                   domain={[0, (max: number) => Math.max(max, 2)]}
@@ -54,15 +74,35 @@ export function DealsClosedTile({ months }: { months: Dashboard['months'] }) {
                       <ChartTooltipBox
                         title={monthLong(String(payload[0].payload.month))}
                         rows={[
-                          { label: 'Won', value: plural(Number(payload[0].payload.deals_won), 'deal'), color: WON },
-                          { label: 'Lost', value: plural(Number(payload[0].payload.deals_lost), 'deal'), color: LOST },
+                          {
+                            label: 'Won',
+                            value: plural(Number(payload[0].payload.deals_won), 'deal'),
+                            color: WON,
+                          },
+                          {
+                            label: 'Lost',
+                            value: plural(Number(payload[0].payload.deals_lost), 'deal'),
+                            color: LOST,
+                          },
                         ]}
                       />
                     ) : null
                   }
                 />
-                <Bar dataKey="deals_won" name="Won" fill={WON} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                <Bar dataKey="deals_lost" name="Lost" fill={LOST} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar
+                  dataKey="deals_won"
+                  name="Won"
+                  fill={WON}
+                  radius={[4, 4, 0, 0]}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="deals_lost"
+                  name="Lost"
+                  fill={LOST}
+                  radius={[4, 4, 0, 0]}
+                  isAnimationActive={false}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>

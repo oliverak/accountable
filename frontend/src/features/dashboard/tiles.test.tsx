@@ -49,7 +49,9 @@ const empty: Dashboard = {
 
 describe('dashboard tiles with no data', () => {
   it('Revenue won says nothing has closed, with no chart', () => {
-    const { container } = renderWithProviders(<RevenueTile revenue={empty.revenue} months={empty.months} />)
+    const { container } = renderWithProviders(
+      <RevenueTile revenue={empty.revenue} months={empty.months} />,
+    )
     expect(screen.getByText('No deals closed yet')).toBeInTheDocument()
     expect(container.querySelector('.recharts-wrapper')).toBeNull()
   })
@@ -93,8 +95,18 @@ describe('dashboard tiles with data', () => {
   it('Revenue won says when there is nothing to compare with', () => {
     renderWithProviders(
       <RevenueTile
-        revenue={{ won_value: 945000, won_count: 12, lost_count: 6, win_rate: 2 / 3, previous: zero }}
-        months={empty.months.map((m, i) => ({ ...m, revenue_won: i === 7 ? 120000 : 50000, deals_won: 1 }))}
+        revenue={{
+          won_value: 945000,
+          won_count: 12,
+          lost_count: 6,
+          win_rate: 2 / 3,
+          previous: zero,
+        }}
+        months={empty.months.map((m, i) => ({
+          ...m,
+          revenue_won: i === 7 ? 120000 : 50000,
+          deals_won: 1,
+        }))}
       />,
     )
     expect(screen.getByTestId('revenue-won')).toHaveTextContent('$945,000')

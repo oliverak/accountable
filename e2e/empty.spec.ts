@@ -35,11 +35,16 @@ test('the dashboard shows an empty state in every tile', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Add deal' })).toBeVisible()
 })
 
-test('the pipeline shows empty columns with Add deal, and the deal form explains what is missing', async ({ page }) => {
+test('the pipeline shows empty columns with Add deal, and the deal form explains what is missing', async ({
+  page,
+}) => {
   await page.goto('/pipeline')
   await expect(page.locator('.deal-card')).toHaveCount(0)
   await expect(page.getByText('Open pipeline · 0')).toBeVisible()
-  await page.getByRole('region', { name: 'New column' }).getByRole('button', { name: 'Add deal' }).click()
+  await page
+    .getByRole('region', { name: 'New column' })
+    .getByRole('button', { name: 'Add deal' })
+    .click()
   await expect(page.getByRole('dialog')).toContainText('A deal needs an organization.')
 })
 

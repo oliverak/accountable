@@ -5,11 +5,18 @@ import { dialog, expect, expectToast, reseed, row, test } from './fixtures'
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(() => reseed())
 
-type Deal = { id: number; name: string; stage: string; main_contact_id: number | null; main_contact_name: string | null }
+type Deal = {
+  id: number
+  name: string
+  stage: string
+  main_contact_id: number | null
+  main_contact_name: string | null
+}
 type Board = { columns: { stage: string; deals: Deal[] }[] }
 
 const column = (page: Page, label: string) => page.getByRole('region', { name: `${label} column` })
-const card = (page: Page, name: string) => page.locator('.deal-card').filter({ has: page.getByText(name, { exact: true }) })
+const card = (page: Page, name: string) =>
+  page.locator('.deal-card').filter({ has: page.getByText(name, { exact: true }) })
 const names = (col: Locator) => col.locator('.deal-card .deal-name').allInnerTexts()
 const segment = (page: Page, stage: string) => page.locator(`.strip-segment[data-stage="${stage}"]`)
 
@@ -36,7 +43,9 @@ test('late cards stand out', async ({ page }) => {
   await expect(page.locator('.board .chip-late')).toHaveCount(4)
 })
 
-test('dragging to the next column changes stage, probability and totals at once', async ({ page }) => {
+test('dragging to the next column changes stage, probability and totals at once', async ({
+  page,
+}) => {
   const start = await board(page)
   const deal = start.columns[0].deals[0]
   await page.goto('/pipeline')
@@ -78,7 +87,9 @@ test('Escape cancels a drag and leaves the card where it was', async ({ page }) 
   await expect.poll(() => names(column(page, 'Negotiation'))).toEqual(before)
 })
 
-test('dropping on Won asks for a reason, closes today and makes the contact a customer', async ({ page }) => {
+test('dropping on Won asks for a reason, closes today and makes the contact a customer', async ({
+  page,
+}) => {
   const deal = (await board(page)).columns[3].deals.find((d) => d.main_contact_id !== null)!
   await page.request.patch(`/api/contacts/${deal.main_contact_id}`, { data: { status: 'lead' } })
   await page.goto('/pipeline')
@@ -86,7 +97,9 @@ test('dropping on Won asks for a reason, closes today and makes the contact a cu
   await keyboardDrag(page, deal.name, ['ArrowRight'])
   await expect(dialog(page)).toContainText(`${deal.name} won`)
   await expect(dialog(page)).toContainText(`${deal.main_contact_name} is now a customer`)
-  await dialog(page).getByLabel(/Reason won/).fill('Fast onboarding plan')
+  await dialog(page)
+    .getByLabel(/Reason won/)
+    .fill('Fast onboarding plan')
   await dialog(page).getByRole('button', { name: 'Save reason' }).click()
   await expectToast(page, 'Reason saved')
   await expect(column(page, 'Won').getByText(deal.name, { exact: true })).toBeVisible()
@@ -94,7 +107,9 @@ test('dropping on Won asks for a reason, closes today and makes the contact a cu
   await page.goto(`/deals/${deal.id}`)
   await expect(page.locator('.details')).toContainText('Fast onboarding plan')
   await expect(page.locator('.details')).toContainText('Dec 5, 2026')
-  await expect(page.getByRole('list', { name: 'Timeline' }).getByText('Moved from Negotiation to Won')).toHaveCount(1)
+  await expect(
+    page.getByRole('list', { name: 'Timeline' }).getByText('Moved from Negotiation to Won'),
+  ).toHaveCount(1)
   await page.goto(`/contacts/${deal.main_contact_id}`)
   await expect(page.locator('.record-header')).toContainText('Customer')
 })
@@ -112,7 +127,10 @@ test('dropping on Lost and skipping the reason keeps the move', async ({ page })
   expect(saved).toMatchObject({ stage: 'lost', probability: 0, closed_reason: null })
 })
 
-test('a drop on Lost that fails to save rolls back and asks for no reason', async ({ page, consoleErrors }) => {
+test('a drop on Lost that fails to save rolls back and asks for no reason', async ({
+  page,
+  consoleErrors,
+}) => {
   const deal = (await board(page)).columns[3].deals[0]
   await page.route('**/api/deals/*/move', (route) => route.fulfill({ status: 500, body: '{}' }))
   await page.goto('/pipeline')
@@ -147,7 +165,9 @@ test('add deal in a column starts at that stage', async ({ page }) => {
   await expectToast(page, 'Tidewater security audit added')
   const proposal = column(page, 'Proposal')
   await expect.poll(async () => (await names(proposal)).at(-1)).toBe('Tidewater security audit')
-  await expect(card(page, 'Tidewater security audit').getByRole('img', { name: '50% probability' })).toBeVisible()
+  await expect(
+    card(page, 'Tidewater security audit').getByRole('img', { name: '50% probability' }),
+  ).toBeVisible()
 })
 
 test('a mouse drag moves a card to another column', async ({ page }) => {

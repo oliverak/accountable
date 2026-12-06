@@ -56,7 +56,12 @@ export function ConfirmDelete({ open, onOpenChange, name, description, onConfirm
                 Cancel
               </button>
             </Dialog.Close>
-            <button type="button" className="btn btn-danger" onClick={confirm} disabled={busy || description === undefined}>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={confirm}
+              disabled={busy || description === undefined}
+            >
               {busy ? 'Deleting' : 'Delete'}
             </button>
           </div>

@@ -38,7 +38,10 @@ test('each page opens well under a second', async ({ page }) => {
       await ready()
     })
   }
-  console.log('Page times (ms):', JSON.stringify(Object.fromEntries(Object.entries(results).map(([k, v]) => [k, Math.round(v)]))))
+  console.log(
+    'Page times (ms):',
+    JSON.stringify(Object.fromEntries(Object.entries(results).map(([k, v]) => [k, Math.round(v)]))),
+  )
   for (const [name, ms] of Object.entries(results)) expect(ms, name).toBeLessThan(LIMIT_MS)
 })
 
@@ -51,7 +54,10 @@ test('main actions finish well under a second', async ({ page }) => {
   })
   const sort = await timed(async () => {
     await page.getByRole('button', { name: /^Value/ }).click()
-    await expect(page.getByRole('columnheader', { name: /Value/ })).toHaveAttribute('aria-sort', 'ascending')
+    await expect(page.getByRole('columnheader', { name: /Value/ })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    )
   })
 
   await page.goto('/organizations')
@@ -64,17 +70,25 @@ test('main actions finish well under a second', async ({ page }) => {
 
   await page.goto('/pipeline')
   const name = (await page.locator('[aria-label="New column"] .deal-name').allInnerTexts())[0]
-  await page.locator('.deal-card').filter({ has: page.getByText(name, { exact: true }) }).focus()
+  await page
+    .locator('.deal-card')
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .focus()
   await page.keyboard.press('Space')
   await page.keyboard.press('ArrowRight')
   await page.waitForTimeout(150)
   const move = await timed(async () => {
     await page.keyboard.press('Space')
-    await expect(page.getByRole('region', { name: 'Qualified column' }).getByText(name, { exact: true })).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Qualified column' }).getByText(name, { exact: true }),
+    ).toBeVisible()
     await page.waitForLoadState('networkidle')
   })
 
   const results = { search, sort, save, move }
-  console.log('Action times (ms):', JSON.stringify(Object.fromEntries(Object.entries(results).map(([k, v]) => [k, Math.round(v)]))))
+  console.log(
+    'Action times (ms):',
+    JSON.stringify(Object.fromEntries(Object.entries(results).map(([k, v]) => [k, Math.round(v)]))),
+  )
   for (const [action, ms] of Object.entries(results)) expect(ms, action).toBeLessThan(LIMIT_MS)
 })

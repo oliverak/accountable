@@ -27,8 +27,12 @@ def create_activity(body: schemas.ActivityCreate, conn: Conn) -> dict:
             raise records.FieldError({"deal_id": "Deal not found"})
     now = config.now()
     new_id = conn.execute(
-        sa.insert(a).values(**values, subject_label=subject[0]["name"], created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        sa.insert(a)
+        .values(
+            **values, subject_label=subject[0]["name"], created_at=now, updated_at=now
+        )
+        .returning(a.c.id)
+    ).scalar_one()
     return records.activity(conn, new_id)
 
 
@@ -44,7 +48,11 @@ def update_activity(activity_id: int, body: schemas.ActivityUpdate, conn: Conn) 
     values = body.model_dump(exclude_unset=True)
     if values.get("follow_up_done", "") is None:
         del values["follow_up_done"]
-    conn.execute(sa.update(a).where(a.c.id == activity_id).values(**values, updated_at=config.now()))
+    conn.execute(
+        sa.update(a)
+        .where(a.c.id == activity_id)
+        .values(**values, updated_at=config.now())
+    )
     return records.activity(conn, activity_id)
 
 

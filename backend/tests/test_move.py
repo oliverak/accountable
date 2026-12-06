@@ -53,7 +53,12 @@ def test_across_columns(client: TestClient) -> None:
 def test_across_to_top_and_end(client: TestClient) -> None:
     ids = setup(client)
     assert names(move(client, ids["A"], "proposal", 0), "proposal") == ["A", "P", "Q"]
-    assert names(move(client, ids["D"], "proposal", 3), "proposal") == ["A", "P", "Q", "D"]
+    assert names(move(client, ids["D"], "proposal", 3), "proposal") == [
+        "A",
+        "P",
+        "Q",
+        "D",
+    ]
 
 
 def test_into_empty_column(client: TestClient) -> None:
@@ -88,8 +93,19 @@ def test_board_totals(client: TestClient) -> None:
     board = ok(client.get("/api/pipeline"))
     new_col = next(c for c in board["columns"] if c["stage"] == "new")
     won_col = next(c for c in board["columns"] if c["stage"] == "won")
-    assert [c["stage"] for c in board["columns"]] == ["new", "qualified", "proposal", "negotiation", "won", "lost"]
-    assert new_col["count"] == 1 and new_col["total_value"] == 1000 and new_col["expected_revenue"] == 100
+    assert [c["stage"] for c in board["columns"]] == [
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
+    ]
+    assert (
+        new_col["count"] == 1
+        and new_col["total_value"] == 1000
+        and new_col["expected_revenue"] == 100
+    )
     assert won_col["total_value"] == 5000 and won_col["expected_revenue"] == 0
     assert board["open_count"] == 2
     assert board["open_value"] == 3000.10
@@ -99,6 +115,21 @@ def test_board_totals(client: TestClient) -> None:
 
 def test_move_validation(client: TestClient) -> None:
     ids = setup(client)
-    assert client.post(f"/api/deals/{ids['A']}/move", json={"stage": "x", "index": 0}).status_code == 422
-    assert client.post(f"/api/deals/{ids['A']}/move", json={"stage": "new", "index": -1}).status_code == 422
-    assert client.post("/api/deals/999/move", json={"stage": "new", "index": 0}).status_code == 404
+    assert (
+        client.post(
+            f"/api/deals/{ids['A']}/move", json={"stage": "x", "index": 0}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            f"/api/deals/{ids['A']}/move", json={"stage": "new", "index": -1}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/deals/999/move", json={"stage": "new", "index": 0}
+        ).status_code
+        == 404
+    )

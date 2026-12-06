@@ -9,9 +9,18 @@ def test_timeline_includes_main_contact_deals_newest_first(client: TestClient) -
     bob = contact(client, "Bob", organization_id=a["id"])
     hers = deal(client, a["id"], "Hers", main_contact_id=ann["id"])
     his = deal(client, a["id"], "His", main_contact_id=bob["id"])
-    activity(client, "Oldest, on Ann", contact_id=ann["id"], occurred_at="2026-11-01T09:00:00Z")
-    activity(client, "On her deal", deal_id=hers["id"], occurred_at="2026-11-15T09:00:00Z")
-    activity(client, "On his deal", deal_id=his["id"], occurred_at="2026-11-20T09:00:00Z")
+    activity(
+        client,
+        "Oldest, on Ann",
+        contact_id=ann["id"],
+        occurred_at="2026-11-01T09:00:00Z",
+    )
+    activity(
+        client, "On her deal", deal_id=hers["id"], occurred_at="2026-11-15T09:00:00Z"
+    )
+    activity(
+        client, "On his deal", deal_id=his["id"], occurred_at="2026-11-20T09:00:00Z"
+    )
     activity(client, "On Bob", contact_id=bob["id"], occurred_at="2026-11-21T09:00:00Z")
     move(client, hers["id"], "qualified", 0)  # logged now, so newest
 

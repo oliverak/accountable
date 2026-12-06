@@ -2,13 +2,15 @@
 
 ## How to run
 
-Needs Node.js 24 or later, [uv](https://docs.astral.sh/uv/), and Google Chrome (for the end-to-end tests).
+Needs Node.js 24 or later, [uv](https://docs.astral.sh/uv/), Google Chrome (for the end-to-end tests) and [gitleaks](https://github.com/gitleaks/gitleaks) on the PATH (for `npm run check`; `winget install gitleaks` or `brew install gitleaks`).
 
 ```
 npm install        # frontend and test tooling
 uv sync            # backend
 npm run dev        # API on http://localhost:8000, app on http://localhost:5173
 npm test           # pytest, Vitest, then Playwright (own ports 8001/5174, own database)
+npm run check      # format, lint, types, secrets, then npm test with coverage; check:quick skips e2e
+npm run format     # fix formatting (Prettier, ruff format)
 npm run seed       # reset data/accountable.db to the sample data (add -- --empty for empty tables)
 ```
 
@@ -34,6 +36,9 @@ If Playwright reports a missing browser, run `npx playwright install chrome`.
 - 2026-12-05: `npm test` confirmed to run pytest, Vitest and Playwright and to exit non-zero when any test fails; documented in `AGENTS.md`. pytest 139, Vitest 91, Playwright 68 pass.
 - 2026-12-05: Review fixes (see the review section below): close dialog waits for a saved move, closed deals keep 100 or 0 probability, a deal added as Won promotes its contact, a cleared probability returns to the default, activity edits keep seconds. pytest 144, Vitest 91, Playwright 69 pass.
 - 2026-12-05: Docs reorganized for future changes: `intent.md` and `plan.md` moved to `docs/changes/mvp/`; `docs/spec.md` rewritten to describe the whole product as it stands (problem, product, constraints, design decisions, review fixes); `AGENTS.md` points to the spec first and to one folder per change; `docs/review.md` flags code the spec doesn't describe. No code changed.
+- 2026-12-06: Quality checks: `npm run check` (Prettier, ESLint with TypeScript, React Hooks and jsx-a11y rules, ruff format and check, complexity at most 15, tsc, ty, gitleaks, then `npm test` with at least 80% coverage), `npm run check:quick` (no e2e) and `npm run format`. Fixed what they found: `seed.build` and `DealDialog` split up, typed `Required*` schema fields, inserts use RETURNING, Ctrl+Enter moved onto the text area, mypy-only ignores removed, e2e browser clock follows the server's time of day. New page tests against an in-memory fake API. pytest 144 (98% coverage), Vitest 146 (lines 89.8%, branches 82.1%). Full `npm run check` with e2e still to be confirmed.
+- 2026-12-06: Hooks: lefthook pre-commit (formats the staged files and stages the fix, then lint, types and a gitleaks scan of the staged changes; no tests), installed by `npm install` through the `prepare` script. Claude Code hooks: `check:quick` when a turn ends, sending a failure back once (it lets the agent stop when `stop_hook_active` is set); `.env` changes blocked for Edit and Write by path and for any shell command that names `.env`. Each tested with passing and failing cases.
+- 2026-12-06: CI: `.github/workflows/ci.yml`, one `check` job on every push to any branch: gitleaks 8.30.1 (checksum verified) over the history and working tree first, then Node 24 and uv (setup-uv v10.4.2, latest uv), `npm ci`, `uv sync --locked` and `npm run check` with the runner's Google Chrome; on failure it uploads `playwright-report/` and `test-results/`. Playwright also writes an HTML report when `CI` is set. No secrets used. Not yet run on GitHub.
 
 ## Review of `mvp` against `main` (2026-12-05)
 

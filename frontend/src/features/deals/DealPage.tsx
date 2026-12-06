@@ -84,7 +84,9 @@ export function DealPage() {
                 <dt>Organization</dt>
                 <dd>
                   {deal.organization_id !== null ? (
-                    <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
+                    <Link to={`/organizations/${deal.organization_id}`}>
+                      {deal.organization_name}
+                    </Link>
                   ) : (
                     <span className="no-org">No organization</span>
                   )}

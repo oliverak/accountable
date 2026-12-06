@@ -13,6 +13,9 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
+- `npm run check` runs formatting, lint (ESLint, ruff; complexity at most 15), type checks (tsc, ty), a gitleaks secrets scan and `npm test` with at least 80% unit test coverage; `npm run check:quick` skips the end-to-end tests; `npm run format` fixes formatting
+- Hooks: lefthook pre-commit (`lefthook.yml`: format the staged files, then lint, types, gitleaks; installed by `npm install`); Claude Code hooks in `.claude/settings.json` run `check:quick` at the end of a turn and block edits to `.env`
+- CI: GitHub Actions (`.github/workflows/ci.yml`) runs gitleaks, then `npm run check`, on every push
 - `npm run seed` resets the database to the sample data
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.

@@ -67,7 +67,9 @@ def change_stage(
         if new_stage == "won":
             make_customer(conn, main_contact_id)
     else:
-        values["probability"] = probability if probability is not None else DEFAULT_PROBABILITY[new_stage]
+        values["probability"] = (
+            probability if probability is not None else DEFAULT_PROBABILITY[new_stage]
+        )
         if old_stage in CLOSED_STAGES:
             values["closed_reason"] = None
 
@@ -108,10 +110,20 @@ def column_ids(conn: Connection, stage: str, exclude: int | None = None) -> list
 
 def write_positions(conn: Connection, ids: list[int]) -> None:
     for position, deal_id in enumerate(ids):
-        conn.execute(sa.update(db.deals).where(db.deals.c.id == deal_id).values(position=position))
+        conn.execute(
+            sa.update(db.deals)
+            .where(db.deals.c.id == deal_id)
+            .values(position=position)
+        )
 
 
-def place(conn: Connection, deal_id: int, old_stage: str | None, new_stage: str, index: int | None) -> None:
+def place(
+    conn: Connection,
+    deal_id: int,
+    old_stage: str | None,
+    new_stage: str,
+    index: int | None,
+) -> None:
     """Put a deal at `index` in its (new) column, or at the end, and reindex both columns to 0..n-1."""
     if old_stage is not None and old_stage != new_stage:
         write_positions(conn, column_ids(conn, old_stage, exclude=deal_id))
@@ -122,4 +134,6 @@ def place(conn: Connection, deal_id: int, old_stage: str | None, new_stage: str,
 
 def end_position(conn: Connection, stage: str) -> int:
     d = db.deals
-    return conn.execute(sa.select(sa.func.count()).where(d.c.stage == stage)).scalar_one()
+    return conn.execute(
+        sa.select(sa.func.count()).where(d.c.stage == stage)
+    ).scalar_one()

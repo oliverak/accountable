@@ -11,7 +11,10 @@ async function log(page: Page, type: string, description: string, followUp?: str
   await page.getByRole('button', { name: 'Log activity' }).click()
   await dialog(page).getByLabel('Type').selectOption(type)
   await dialog(page).getByLabel('Description').fill(description)
-  if (followUp) await dialog(page).getByLabel(/Follow up on/).fill(followUp)
+  if (followUp)
+    await dialog(page)
+      .getByLabel(/Follow up on/)
+      .fill(followUp)
   await dialog(page).getByRole('button', { name: 'Log activity' }).click()
   await expectToast(page, 'Activity logged')
 }
@@ -33,7 +36,9 @@ test('log a note, call and email on a contact, newest first', async ({ page }) =
 
 test('activities on a deal, and stage changes appear by themselves', async ({ page, request }) => {
   const deals = await (await request.get('/api/deals')).json()
-  const deal = deals.find((d: { stage: string; organization_id: number | null }) => d.stage === 'proposal')
+  const deal = deals.find(
+    (d: { stage: string; organization_id: number | null }) => d.stage === 'proposal',
+  )
   await page.goto(`/deals/${deal.id}`)
   await log(page, 'note', 'Asked for a revised quote', '2026-12-03')
   await expect(timeline(page).getByRole('listitem').first()).toContainText('2d overdue')
@@ -41,7 +46,9 @@ test('activities on a deal, and stage changes appear by themselves', async ({ pa
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await dialog(page).getByLabel('Stage').selectOption('negotiation')
   await dialog(page).getByRole('button', { name: 'Save changes' }).click()
-  await expect(timeline(page).getByRole('listitem').first()).toContainText('Moved from Proposal to Negotiation')
+  await expect(timeline(page).getByRole('listitem').first()).toContainText(
+    'Moved from Proposal to Negotiation',
+  )
   await expect(page.getByRole('button', { name: /Edit activity: Moved from/ })).toHaveCount(0)
 
   // The deal's activities also show on its main contact's timeline.
@@ -68,9 +75,9 @@ test('edit and delete an activity', async ({ page }) => {
 
 test('marking a follow-up done takes it off the open follow-ups', async ({ page, request }) => {
   const isOpen = async () =>
-    ((await (await request.get('/api/dashboard')).json()).follow_ups as { description: string }[]).some(
-      (f) => f.description === 'Sent the pricing sheet',
-    )
+    (
+      (await (await request.get('/api/dashboard')).json()).follow_ups as { description: string }[]
+    ).some((f) => f.description === 'Sent the pricing sheet')
   expect(await isOpen()).toBe(true)
   await page.goto('/contacts/40')
   await page.getByRole('button', { name: 'Mark follow-up done: Sent the pricing sheet' }).click()

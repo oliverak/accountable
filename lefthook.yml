@@ -1,0 +1,27 @@
+# Git hooks, installed by `npm install` (the prepare script runs `lefthook install`).
+#
+# pre-commit fixes the formatting of the staged files and stages the fix, then
+# lints, type checks and scans the staged changes for secrets. The tests are left
+# to `npm run check`, so that committing stays quick. Jobs run in order and stop
+# at the first failure.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format frontend
+      glob:
+        - "frontend/**/*"
+        - "e2e/**/*"
+        - "playwright.config.ts"
+        - "eslint.config.mjs"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format backend
+      glob: "backend/**/*.py"
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+    - name: lint
+      run: npm run check:lint
+    - name: types
+      run: npm run check:types
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --no-banner --redact .

@@ -30,7 +30,12 @@ function setup(data: Row[] = rows, onAdd = vi.fn()) {
       onEdit={vi.fn()}
       onDelete={vi.fn()}
       searchLabel="Search organizations"
-      empty={{ title: 'No organizations yet', text: 'Add your first one.', actionLabel: 'Add organization', onAction: onAdd }}
+      empty={{
+        title: 'No organizations yet',
+        text: 'Add your first one.',
+        actionLabel: 'Add organization',
+        onAction: onAdd,
+      }}
     />,
   )
   return { onAdd, user: userEvent.setup() }
@@ -62,10 +67,16 @@ describe('DataTable', () => {
     expect(names()).toEqual(['Northwind', 'acme', 'Bluebell'])
     await user.click(header)
     expect(names()).toEqual(['acme', 'Bluebell', 'Northwind'])
-    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'ascending')
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    )
     await user.click(header)
     expect(names()).toEqual(['Northwind', 'Bluebell', 'acme'])
-    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'descending')
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    )
     await user.click(header)
     expect(names()).toEqual(['Northwind', 'acme', 'Bluebell'])
     expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'none')

@@ -6,7 +6,9 @@ import { DealCard } from './DealCard'
 
 describe('DealCard', () => {
   it('shows name, organization, value, ring and initials', () => {
-    renderWithProviders(<DealCard deal={makeDeal({ name: 'Acme renewal', value: 12500, probability: 25 })} />)
+    renderWithProviders(
+      <DealCard deal={makeDeal({ name: 'Acme renewal', value: 12500, probability: 25 })} />,
+    )
     expect(screen.getByText('Acme renewal')).toBeInTheDocument()
     expect(screen.getByText('Acme')).toBeInTheDocument()
     expect(screen.getByText('$12,500')).toBeInTheDocument()
@@ -38,7 +40,9 @@ describe('DealCard', () => {
   })
 
   it('says when a deal has no organization', () => {
-    renderWithProviders(<DealCard deal={makeDeal({ organization_id: null, organization_name: null })} />)
+    renderWithProviders(
+      <DealCard deal={makeDeal({ organization_id: null, organization_name: null })} />,
+    )
     expect(screen.getByText('No organization')).toBeInTheDocument()
   })
 })

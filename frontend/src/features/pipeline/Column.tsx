@@ -14,7 +14,9 @@ const columnId = (stage: Stage) => `column-${stage}`
 
 function SortableCard({ deal, placeholderHeight }: { deal: Deal; placeholderHeight: number }) {
   const navigate = useNavigate()
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: deal.id,
+  })
   const style = { transform: CSS.Translate.toString(transform), transition }
 
   if (isDragging) {
@@ -59,7 +61,10 @@ export function Column({ stage, deals, totalsOf, placeholderHeight, onAddDeal }:
   const label = STAGE_LABELS[stage]
 
   return (
-    <section className={closed ? 'board-column closed' : 'board-column'} aria-label={`${label} column`}>
+    <section
+      className={closed ? 'board-column closed' : 'board-column'}
+      aria-label={`${label} column`}
+    >
       <header className="column-header">
         <span className="column-title">
           <span className="dot" style={{ background: STAGE_COLORS[stage] }} aria-hidden="true" />
@@ -70,7 +75,11 @@ export function Column({ stage, deals, totalsOf, placeholderHeight, onAddDeal }:
           <Money value={totals.total_value} short />
         </span>
       </header>
-      <SortableContext id={columnId(stage)} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        id={columnId(stage)}
+        items={deals.map((d) => d.id)}
+        strategy={verticalListSortingStrategy}
+      >
         <div ref={setNodeRef} className="column-cards">
           {deals.map((deal) => (
             <SortableCard key={deal.id} deal={deal} placeholderHeight={placeholderHeight} />

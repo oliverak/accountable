@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import type { HTMLInputTypeAttribute } from 'react'
+import type { HTMLInputTypeAttribute, KeyboardEvent } from 'react'
 import { useFormContext } from 'react-hook-form'
 
 type Base = { name: string; label: string; optional?: boolean }
@@ -27,7 +27,15 @@ function useField(name: string) {
   }
 }
 
-function Label({ htmlFor, label, optional }: { htmlFor: string; label: string; optional?: boolean }) {
+function Label({
+  htmlFor,
+  label,
+  optional,
+}: {
+  htmlFor: string
+  label: string
+  optional?: boolean
+}) {
   return (
     <label htmlFor={htmlFor}>
       {label}
@@ -51,23 +59,46 @@ export function TextField({
   type = 'text',
   placeholder,
   inputMode,
-}: Base & { type?: HTMLInputTypeAttribute; placeholder?: string; inputMode?: 'decimal' | 'numeric' | 'email' | 'url' }) {
+}: Base & {
+  type?: HTMLInputTypeAttribute
+  placeholder?: string
+  inputMode?: 'decimal' | 'numeric' | 'email' | 'url'
+}) {
   const { id, message, errorId, props } = useField(name)
   return (
     <div className="field">
       <Label htmlFor={id} label={label} optional={optional} />
-      <input type={type} placeholder={placeholder} inputMode={inputMode} autoComplete="off" {...props} />
+      <input
+        type={type}
+        placeholder={placeholder}
+        inputMode={inputMode}
+        autoComplete="off"
+        {...props}
+      />
       <ErrorText id={errorId} message={message} />
     </div>
   )
 }
 
-export function TextAreaField({ name, label, optional, placeholder }: Base & { placeholder?: string }) {
+/** Enter adds a line in a text area, so Ctrl+Enter (Cmd+Enter on a Mac) saves the form. */
+function submitOnCtrlEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault()
+    event.currentTarget.form?.requestSubmit()
+  }
+}
+
+export function TextAreaField({
+  name,
+  label,
+  optional,
+  placeholder,
+}: Base & { placeholder?: string }) {
   const { id, message, errorId, props } = useField(name)
   return (
     <div className="field">
       <Label htmlFor={id} label={label} optional={optional} />
-      <textarea placeholder={placeholder} {...props} />
+      <textarea placeholder={placeholder} {...props} onKeyDown={submitOnCtrlEnter} />
       <ErrorText id={errorId} message={message} />
     </div>
   )

@@ -14,17 +14,34 @@ import { ContactDialog } from './ContactDialog'
 
 const columns: Column<Contact>[] = [
   { id: 'name', header: 'Name', value: (c) => c.name },
-  { id: 'status', header: 'Status', value: (c) => STATUS_LABELS[c.status], cell: (c) => <StatusBadge status={c.status} /> },
+  {
+    id: 'status',
+    header: 'Status',
+    value: (c) => STATUS_LABELS[c.status],
+    cell: (c) => <StatusBadge status={c.status} />,
+  },
   {
     id: 'organization',
     header: 'Organization',
     value: (c) => c.organization_name,
     cell: (c) =>
-      c.organization_id !== null ? <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link> : null,
+      c.organization_id !== null ? (
+        <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link>
+      ) : null,
   },
   { id: 'job_title', header: 'Job title', value: (c) => c.job_title },
-  { id: 'email', header: 'Email', value: (c) => c.email, cell: (c) => (c.email ? <a href={`mailto:${c.email}`}>{c.email}</a> : null) },
-  { id: 'phone', header: 'Phone', value: (c) => c.phone, cell: (c) => <span className="num">{c.phone}</span> },
+  {
+    id: 'email',
+    header: 'Email',
+    value: (c) => c.email,
+    cell: (c) => (c.email ? <a href={`mailto:${c.email}`}>{c.email}</a> : null),
+  },
+  {
+    id: 'phone',
+    header: 'Phone',
+    value: (c) => c.phone,
+    cell: (c) => <span className="num">{c.phone}</span>,
+  },
 ]
 
 type Filter = ContactStatus | 'all'
@@ -44,7 +61,10 @@ export function ContactsPage() {
 
   return (
     <>
-      <PageHeader title="Contacts" note={query.data ? plural(query.data.length, 'contact') : undefined} />
+      <PageHeader
+        title="Contacts"
+        note={query.data ? plural(query.data.length, 'contact') : undefined}
+      />
       {query.isPending ? (
         <Loading />
       ) : query.isError ? (
@@ -81,7 +101,10 @@ export function ContactsPage() {
           }
           empty={
             filtered && query.data.length > 0
-              ? { title: `No ${STATUS_LABELS[status as ContactStatus].toLowerCase()} contacts`, text: 'Choose another status to see more.' }
+              ? {
+                  title: `No ${STATUS_LABELS[status as ContactStatus].toLowerCase()} contacts`,
+                  text: 'Choose another status to see more.',
+                }
               : {
                   title: 'No contacts yet',
                   text: 'Add the people you talk to.',
@@ -92,7 +115,11 @@ export function ContactsPage() {
         />
       )}
       <ContactDialog open={adding} onOpenChange={setAdding} />
-      <ContactDialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} contact={editing} />
+      <ContactDialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        contact={editing}
+      />
       <DeleteRecordDialog kind="contact" record={deleting} onClose={() => setDeleting(null)} />
     </>
   )

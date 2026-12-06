@@ -22,12 +22,18 @@ def _one(conn: Connection, contact_id: int) -> dict:
 def _check_links(conn: Connection, values: dict) -> None:
     if "organization_id" in values:
         records.require_exists(
-            conn, db.organizations, values["organization_id"], "organization_id", "Organization not found"
+            conn,
+            db.organizations,
+            values["organization_id"],
+            "organization_id",
+            "Organization not found",
         )
 
 
 @router.get("", response_model=list[schemas.Contact])
-def list_contacts(conn: Conn, status: schemas.ContactStatus | None = None) -> list[dict]:
+def list_contacts(
+    conn: Conn, status: schemas.ContactStatus | None = None
+) -> list[dict]:
     return records.contacts(conn, c.c.status == status if status else None)
 
 
@@ -37,8 +43,8 @@ def create_contact(body: schemas.ContactCreate, conn: Conn) -> dict:
     _check_links(conn, values)
     now = config.now()
     new_id = conn.execute(
-        sa.insert(c).values(**values, created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        sa.insert(c).values(**values, created_at=now, updated_at=now).returning(c.c.id)
+    ).scalar_one()
     return _one(conn, new_id)
 
 
@@ -46,7 +52,9 @@ def timeline(conn: Connection, contact_id: int) -> list[dict]:
     """Concern 4: the contact's own activities plus those on deals where they are the main contact."""
     a, d = db.activities, db.deals
     their_deals = sa.select(d.c.id).where(d.c.main_contact_id == contact_id)
-    return records.activities(conn, sa.or_(a.c.contact_id == contact_id, a.c.deal_id.in_(their_deals)))
+    return records.activities(
+        conn, sa.or_(a.c.contact_id == contact_id, a.c.deal_id.in_(their_deals))
+    )
 
 
 @router.get("/{contact_id}", response_model=schemas.ContactDetail)
@@ -54,7 +62,9 @@ def get_contact(contact_id: int, conn: Conn) -> dict:
     contact = _one(conn, contact_id)
     org_id = contact["organization_id"]
     contact["organization"] = (
-        {"id": org_id, "name": contact["organization_name"]} if org_id is not None else None
+        {"id": org_id, "name": contact["organization_name"]}
+        if org_id is not None
+        else None
     )
     contact["deals"] = records.deals(conn, db.deals.c.main_contact_id == contact_id)
     contact["timeline"] = timeline(conn, contact_id)
@@ -69,7 +79,9 @@ def update_contact(contact_id: int, body: schemas.ContactUpdate, conn: Conn) -> 
         del values["status"]
     _check_links(conn, values)
     now = config.now()
-    conn.execute(sa.update(c).where(c.c.id == contact_id).values(**values, updated_at=now))
+    conn.execute(
+        sa.update(c).where(c.c.id == contact_id).values(**values, updated_at=now)
+    )
     if "name" in values:
         a = db.activities
         conn.execute(

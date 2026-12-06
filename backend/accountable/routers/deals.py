@@ -58,10 +58,15 @@ def create_deal(body: schemas.DealCreate, conn: Conn) -> dict:
         stages.make_customer(conn, values["main_contact_id"])
     now = config.now()
     new_id = conn.execute(
-        sa.insert(d).values(
-            **values, position=stages.end_position(conn, stage), created_at=now, updated_at=now
+        sa.insert(d)
+        .values(
+            **values,
+            position=stages.end_position(conn, stage),
+            created_at=now,
+            updated_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(d.c.id)
+    ).scalar_one()
     return _one(conn, new_id)
 
 
@@ -78,7 +83,9 @@ def update_deal(deal_id: int, body: schemas.DealUpdate, conn: Conn) -> dict:
     given: dict[str, Any] = body.model_dump(exclude_unset=True)
     _check_links(conn, given)
 
-    values = {k: v for k, v in given.items() if k not in ("stage", "value", "probability")}
+    values = {
+        k: v for k, v in given.items() if k not in ("stage", "value", "probability")
+    }
     if "value" in given:
         values["value_cents"] = to_cents(given["value"])
     name = given.get("name", deal["name"])
@@ -86,9 +93,15 @@ def update_deal(deal_id: int, body: schemas.DealUpdate, conn: Conn) -> dict:
 
     if new_stage != deal["stage"]:
         # Values the user changed in this same edit win over the automatic ones (concern 9).
-        changed_close = given.get("close_date") if given.get("close_date") != deal["close_date"] else None
+        changed_close = (
+            given.get("close_date")
+            if given.get("close_date") != deal["close_date"]
+            else None
+        )
         changed_probability = (
-            given.get("probability") if given.get("probability") not in (None, deal["probability"]) else None
+            given.get("probability")
+            if given.get("probability") not in (None, deal["probability"])
+            else None
         )
         values |= stages.change_stage(
             conn,
@@ -107,10 +120,16 @@ def update_deal(deal_id: int, body: schemas.DealUpdate, conn: Conn) -> dict:
         if "probability" in given:
             # A cleared probability goes back to the stage default (C3).
             probability = given["probability"]
-            values["probability"] = stages.DEFAULT_PROBABILITY[new_stage] if probability is None else probability
+            values["probability"] = (
+                stages.DEFAULT_PROBABILITY[new_stage]
+                if probability is None
+                else probability
+            )
         values.pop("closed_reason", None)
 
-    conn.execute(sa.update(d).where(d.c.id == deal_id).values(**values, updated_at=config.now()))
+    conn.execute(
+        sa.update(d).where(d.c.id == deal_id).values(**values, updated_at=config.now())
+    )
     if new_stage == "won" and new_stage == deal["stage"] and "main_contact_id" in given:
         # A new main contact on a Won deal becomes a customer too (C1).
         stages.make_customer(conn, given["main_contact_id"])
@@ -118,7 +137,9 @@ def update_deal(deal_id: int, body: schemas.DealUpdate, conn: Conn) -> dict:
         stages.place(conn, deal_id, deal["stage"], new_stage, None)
     if "name" in given:
         a = db.activities
-        conn.execute(sa.update(a).where(a.c.deal_id == deal_id).values(subject_label=name))
+        conn.execute(
+            sa.update(a).where(a.c.deal_id == deal_id).values(subject_label=name)
+        )
     return _one(conn, deal_id)
 
 
@@ -134,7 +155,11 @@ def move_deal(deal_id: int, body: schemas.DealMove, conn: Conn) -> dict:
         closed_reason=body.closed_reason,
     )
     if values:
-        conn.execute(sa.update(d).where(d.c.id == deal_id).values(**values, updated_at=config.now()))
+        conn.execute(
+            sa.update(d)
+            .where(d.c.id == deal_id)
+            .values(**values, updated_at=config.now())
+        )
     stages.place(conn, deal_id, deal["stage"], body.stage, body.index)
     return board(conn)
 

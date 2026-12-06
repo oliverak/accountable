@@ -17,7 +17,11 @@ import { Link, useNavigate } from 'react-router'
 import { EmptyState } from './EmptyState'
 
 /** T1: case-insensitive "contains" across every searchable column. */
-function textContains(row: { getValue: (id: string) => unknown }, columnId: string, filterValue: string): boolean {
+function textContains(
+  row: { getValue: (id: string) => unknown },
+  columnId: string,
+  filterValue: string,
+): boolean {
   const value = row.getValue(columnId)
   if (value === undefined || value === null) return false
   return String(value).toLowerCase().includes(String(filterValue).trim().toLowerCase())
@@ -94,7 +98,8 @@ export function DataTable<T extends RowData>({
         sortUndefined: 'last' as const,
         // Numeric columns compare as numbers, everything else as case-insensitive text.
         sortFn: column.sortValue
-          ? (a: { original: T }, b: { original: T }) => column.sortValue!(a.original) - column.sortValue!(b.original)
+          ? (a: { original: T }, b: { original: T }) =>
+              column.sortValue!(a.original) - column.sortValue!(b.original)
           : firstRow !== undefined && typeof column.value(firstRow) === 'number'
             ? 'basic'
             : 'text',
@@ -162,7 +167,10 @@ export function DataTable<T extends RowData>({
             }
           />
         ) : visibleRows.length === 0 ? (
-          <EmptyState title="No matches" text={`Nothing matches "${search.trim()}". Try another search.`} />
+          <EmptyState
+            title="No matches"
+            text={`Nothing matches "${search.trim()}". Try another search.`}
+          />
         ) : (
           <table className="data-table">
             <thead>
@@ -171,7 +179,8 @@ export function DataTable<T extends RowData>({
                   {group.headers.map((header) => {
                     const column = byId.get(header.column.id)!
                     const sorted = header.column.getIsSorted()
-                    const label = sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined
+                    const label =
+                      sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined
                     return (
                       <th
                         key={header.id}
@@ -215,11 +224,20 @@ export function DataTable<T extends RowData>({
                       return (
                         <td
                           key={column.id}
-                          className={[column.align === 'right' ? 'align-right' : '', index === 0 ? 'cell-name' : '']
-                            .join(' ')
-                            .trim() || undefined}
+                          className={
+                            [
+                              column.align === 'right' ? 'align-right' : '',
+                              index === 0 ? 'cell-name' : '',
+                            ]
+                              .join(' ')
+                              .trim() || undefined
+                          }
                         >
-                          {index === 0 && rowHref ? <Link to={rowHref(record)}>{content}</Link> : content}
+                          {index === 0 && rowHref ? (
+                            <Link to={rowHref(record)}>{content}</Link>
+                          ) : (
+                            content
+                          )}
                         </td>
                       )
                     })}

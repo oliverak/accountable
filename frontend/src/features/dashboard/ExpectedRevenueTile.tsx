@@ -13,7 +13,11 @@ export function ExpectedRevenueTile({ open }: { open: Dashboard['open'] }) {
         Expected revenue
       </h2>
       {open.count === 0 ? (
-        <EmptyState compact title="Nothing expected yet" text="Open deals and their probability add up here." />
+        <EmptyState
+          compact
+          title="Nothing expected yet"
+          text="Open deals and their probability add up here."
+        />
       ) : (
         <>
           <div className="kpi-value num" data-testid="expected-revenue">

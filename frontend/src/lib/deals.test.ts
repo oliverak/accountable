@@ -35,7 +35,11 @@ describe('totals', () => {
       total_value: 3000.1,
       expected_revenue: 300.01,
     })
-    expect(columnTotals([d('won', 5000, 100)])).toEqual({ count: 1, total_value: 5000, expected_revenue: 0 })
+    expect(columnTotals([d('won', 5000, 100)])).toEqual({
+      count: 1,
+      total_value: 5000,
+      expected_revenue: 0,
+    })
     expect(columnTotals([])).toEqual({ count: 0, total_value: 0, expected_revenue: 0 })
   })
 
@@ -56,6 +60,13 @@ describe('totals', () => {
 
 describe('stage defaults (C3)', () => {
   it('matches the spec', () => {
-    expect(DEFAULT_PROBABILITY).toEqual({ new: 10, qualified: 25, proposal: 50, negotiation: 75, won: 100, lost: 0 })
+    expect(DEFAULT_PROBABILITY).toEqual({
+      new: 10,
+      qualified: 25,
+      proposal: 50,
+      negotiation: 75,
+      won: 100,
+      lost: 0,
+    })
   })
 })

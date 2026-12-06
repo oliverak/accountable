@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { daysFrom, dueState, isoToLocalInput, localInputToISO, todayISO, toLocalInput } from './dates'
+import {
+  daysFrom,
+  dueState,
+  isoToLocalInput,
+  localInputToISO,
+  todayISO,
+  toLocalInput,
+} from './dates'
 
 const TODAY = '2026-12-05'
 

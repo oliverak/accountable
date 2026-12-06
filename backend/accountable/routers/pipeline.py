@@ -26,7 +26,9 @@ def board(conn: Connection) -> dict[str, Any]:
                 "count": len(in_stage),
                 "total_value": _sum(in_stage, "value"),
                 # Expected revenue counts open deals only (C6).
-                "expected_revenue": _sum(in_stage, "expected_revenue") if is_open else 0.0,
+                "expected_revenue": _sum(in_stage, "expected_revenue")
+                if is_open
+                else 0.0,
                 "deals": in_stage,
             }
         )

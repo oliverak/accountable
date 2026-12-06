@@ -85,13 +85,15 @@ export function PipelinePage() {
 
   const deals = useMemo(() => {
     const map = new Map<number, Deal>()
-    for (const column of query.data?.columns ?? []) for (const deal of column.deals) map.set(deal.id, deal)
+    for (const column of query.data?.columns ?? [])
+      for (const deal of column.deals) map.set(deal.id, deal)
     return map
   }, [query.data])
 
   const serverOrder = useMemo(() => {
     const order = Object.fromEntries(STAGES.map((s) => [s, [] as number[]])) as Order
-    for (const column of query.data?.columns ?? []) order[column.stage] = column.deals.map((d) => d.id)
+    for (const column of query.data?.columns ?? [])
+      order[column.stage] = column.deals.map((d) => d.id)
     return order
   }, [query.data])
 
@@ -163,9 +165,12 @@ export function PipelinePage() {
   }
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Picked up ${describe(active.id)}.`,
-    onDragOver: ({ active, over }) => (over ? `${describe(active.id)} is over ${place(active.id, over.id)}.` : ''),
+    onDragOver: ({ active, over }) =>
+      over ? `${describe(active.id)} is over ${place(active.id, over.id)}.` : '',
     onDragEnd: ({ active, over }) =>
-      over ? `${describe(active.id)} dropped in ${place(active.id, over.id)}.` : `${describe(active.id)} dropped.`,
+      over
+        ? `${describe(active.id)} dropped in ${place(active.id, over.id)}.`
+        : `${describe(active.id)} dropped.`,
     onDragCancel: ({ active }) => `Moving ${describe(active.id)} was cancelled.`,
   }
 
@@ -204,16 +209,16 @@ export function PipelinePage() {
           >
             <div className="board-scroll">
               <div className="board">
-              {columns.map((column) => (
-                <Column
-                  key={column.stage}
-                  stage={column.stage}
-                  deals={column.deals}
-                  totalsOf={committed.find((c) => c.stage === column.stage)!.deals}
-                  placeholderHeight={placeholderHeight}
-                  onAddDeal={setAddingTo}
-                />
-              ))}
+                {columns.map((column) => (
+                  <Column
+                    key={column.stage}
+                    stage={column.stage}
+                    deals={column.deals}
+                    totalsOf={committed.find((c) => c.stage === column.stage)!.deals}
+                    placeholderHeight={placeholderHeight}
+                    onAddDeal={setAddingTo}
+                  />
+                ))}
               </div>
             </div>
             <DragOverlay>

@@ -16,7 +16,10 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" note={query.data ? formatLongDate(query.data.today) : undefined} />
+      <PageHeader
+        title="Dashboard"
+        note={query.data ? formatLongDate(query.data.today) : undefined}
+      />
       {query.isPending ? (
         <Loading />
       ) : query.isError ? (

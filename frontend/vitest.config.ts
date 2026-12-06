@@ -9,5 +9,12 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     // Typing with user-event in jsdom is slow when the machine is busy.
     testTimeout: 15_000,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx'],
+      reporter: ['text-summary', 'text'],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 })

@@ -5,11 +5,18 @@ test.beforeAll(() => reseed())
 
 test('opens on the dashboard with sample data', async ({ page }) => {
   const data = await (await page.request.get('/api/dashboard')).json()
-  const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+  const usd = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  })
   expect(data.revenue.won_value).toBeGreaterThan(0)
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
   await expect(page.getByTestId('revenue-won')).toHaveText(usd.format(data.revenue.won_value))
   await expect(page.locator('.revenue-tile .recharts-area-curve')).toBeVisible()
 })
@@ -23,7 +30,10 @@ test('every section in the rail opens with sample data', async ({ page }) => {
   ] as const) {
     await page.getByRole('link', { name, exact: true }).click()
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
-    await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
     await expect(page.locator('.data-table tbody tr')).toHaveCount(rows)
   }
   await page.getByRole('link', { name: 'Pipeline' }).click()

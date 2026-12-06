@@ -19,8 +19,14 @@ def _month_start(day: date, months_back: int) -> date:
     return date(index // 12, index % 12 + 1, 1)
 
 
-def _closed_summary(deals: list[dict[str, Any]], start: date, end: date) -> dict[str, Any]:
-    in_range = [d for d in deals if d["close_date"] is not None and start <= d["close_date"] <= end]
+def _closed_summary(
+    deals: list[dict[str, Any]], start: date, end: date
+) -> dict[str, Any]:
+    in_range = [
+        d
+        for d in deals
+        if d["close_date"] is not None and start <= d["close_date"] <= end
+    ]
     won = [d for d in in_range if d["stage"] == "won"]
     lost = [d for d in in_range if d["stage"] == "lost"]
     decided = len(won) + len(lost)
@@ -42,7 +48,9 @@ def dashboard(conn: Connection) -> dict[str, Any]:
     end = _month_start(today, -1) - timedelta(days=1)
     previous_start = _month_start(today, 23)
     revenue = _closed_summary(all_deals, start, end)
-    revenue["previous"] = _closed_summary(all_deals, previous_start, start - timedelta(days=1))
+    revenue["previous"] = _closed_summary(
+        all_deals, previous_start, start - timedelta(days=1)
+    )
 
     months = []
     for back in range(11, -1, -1):
@@ -69,7 +77,10 @@ def dashboard(conn: Connection) -> dict[str, Any]:
                 "count": len(in_stage),
                 "value": to_dollars(sum(x["value_cents"] for x in in_stage)),
                 "expected_revenue": to_dollars(
-                    sum(expected_cents(x["value_cents"], x["probability"]) for x in in_stage)
+                    sum(
+                        expected_cents(x["value_cents"], x["probability"])
+                        for x in in_stage
+                    )
                 ),
             }
         )
@@ -81,7 +92,9 @@ def dashboard(conn: Connection) -> dict[str, Any]:
     open_summary = {
         "value": to_dollars(sum(x["value_cents"] for x in open_deals)),
         "count": len(open_deals),
-        "late_count": sum(records.is_late(x["stage"], x["close_date"], today) for x in open_deals),
+        "late_count": sum(
+            records.is_late(x["stage"], x["close_date"], today) for x in open_deals
+        ),
         "expected_revenue": to_dollars(
             sum(expected_cents(x["value_cents"], x["probability"]) for x in open_deals)
         ),
@@ -102,7 +115,9 @@ def dashboard(conn: Connection) -> dict[str, Any]:
                 "count": len(reached),
                 "value": to_dollars(value),
                 "share_of_previous": (
-                    None if previous_value is None else (value / previous_value if previous_value else 0)
+                    None
+                    if previous_value is None
+                    else (value / previous_value if previous_value else 0)
                 ),
             }
         )
@@ -115,7 +130,9 @@ def dashboard(conn: Connection) -> dict[str, Any]:
     follow_ups.sort(key=lambda x: (x["follow_up_date"], x["occurred_at"], x["id"]))
     for item in follow_ups:
         days = (item["follow_up_date"] - today).days
-        item["due_state"] = "overdue" if days < 0 else "today" if days == 0 else "upcoming"
+        item["due_state"] = (
+            "overdue" if days < 0 else "today" if days == 0 else "upcoming"
+        )
         item["due_in_days"] = days
 
     return {

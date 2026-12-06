@@ -32,7 +32,9 @@ def test_money_and_expected_revenue(client: TestClient) -> None:
     a = org(client)
     created = deal(client, a["id"], stage="proposal", value=12500.55)
     assert created["value"] == 12500.55
-    assert created["expected_revenue"] == 6250.28  # half of 1,250,055 cents, rounded half up
+    assert (
+        created["expected_revenue"] == 6250.28
+    )  # half of 1,250,055 cents, rounded half up
 
 
 def test_list_and_detail_names(client: TestClient) -> None:
@@ -52,15 +54,27 @@ def test_late_only_for_open_deals_before_today(client: TestClient) -> None:
     assert deal(client, a["id"], "Today", close_date="2026-12-05")["is_late"] is False
     assert deal(client, a["id"], "Past", close_date="2026-12-04")["is_late"] is True
     assert deal(client, a["id"], "None")["is_late"] is False
-    assert deal(client, a["id"], "Lost", stage="lost", close_date="2026-11-01")["is_late"] is False
+    assert (
+        deal(client, a["id"], "Lost", stage="lost", close_date="2026-11-01")["is_late"]
+        is False
+    )
 
 
 def test_update_fields(client: TestClient) -> None:
     a = org(client)
     b = org(client, "Beta")
     created = deal(client, a["id"])
-    updated = ok(client.patch(f"/api/deals/{created['id']}", json={
-        "name": "Bigger", "value": 9000, "organization_id": b["id"], "close_date": "2027-01-31"}))
+    updated = ok(
+        client.patch(
+            f"/api/deals/{created['id']}",
+            json={
+                "name": "Bigger",
+                "value": 9000,
+                "organization_id": b["id"],
+                "close_date": "2027-01-31",
+            },
+        )
+    )
     assert updated["name"] == "Bigger"
     assert updated["value"] == 9000
     assert updated["organization_name"] == "Beta"

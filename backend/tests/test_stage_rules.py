@@ -10,11 +10,11 @@ from helpers import contact, deal, get_deal, move, ok, org, patch_deal, stage_en
 ChangeStage = Callable[..., dict]
 
 
-def via_patch(client: TestClient, deal_id: int, stage: str, **extra) -> dict:  # type: ignore[no-untyped-def]
+def via_patch(client: TestClient, deal_id: int, stage: str, **extra) -> dict:
     return patch_deal(client, deal_id, stage=stage, **extra)
 
 
-def via_move(client: TestClient, deal_id: int, stage: str, **extra) -> dict:  # type: ignore[no-untyped-def]
+def via_move(client: TestClient, deal_id: int, stage: str, **extra) -> dict:
     move(client, deal_id, stage, 0, **extra)
     return get_deal(client, deal_id)
 
@@ -30,10 +30,18 @@ def status(client: TestClient, contact_id: int) -> str:
 
 
 @both
-def test_won_closes_and_promotes_contact(client: TestClient, change: ChangeStage) -> None:
+def test_won_closes_and_promotes_contact(
+    client: TestClient, change: ChangeStage
+) -> None:
     a = org(client)
     c = contact(client, "Ann", organization_id=a["id"], status="lead")
-    d = deal(client, a["id"], stage="proposal", main_contact_id=c["id"], close_date="2027-02-01")
+    d = deal(
+        client,
+        a["id"],
+        stage="proposal",
+        main_contact_id=c["id"],
+        close_date="2027-02-01",
+    )
     result = change(client, d["id"], "won", closed_reason="Best fit")
     assert result["stage"] == "won"
     assert result["probability"] == 100
@@ -55,7 +63,9 @@ def test_lost_sets_probability_zero(client: TestClient, change: ChangeStage) -> 
 
 
 @both
-def test_won_without_contact_changes_no_contact(client: TestClient, change: ChangeStage) -> None:
+def test_won_without_contact_changes_no_contact(
+    client: TestClient, change: ChangeStage
+) -> None:
     a = org(client)
     c = contact(client, "Ann")
     d = deal(client, a["id"])
@@ -64,7 +74,9 @@ def test_won_without_contact_changes_no_contact(client: TestClient, change: Chan
     assert status(client, c["id"]) == "lead"
 
 
-def test_closing_in_edit_keeps_a_close_date_changed_in_the_same_edit(client: TestClient) -> None:
+def test_closing_in_edit_keeps_a_close_date_changed_in_the_same_edit(
+    client: TestClient,
+) -> None:
     a = org(client)
     d = deal(client, a["id"], close_date="2027-01-10")
     result = patch_deal(client, d["id"], stage="won", close_date="2026-11-30")
@@ -112,18 +124,28 @@ def test_manual_probability_kept_on_edit_and_reorder(client: TestClient) -> None
 
 
 @both
-def test_probability_resets_on_stage_change(client: TestClient, change: ChangeStage) -> None:
+def test_probability_resets_on_stage_change(
+    client: TestClient, change: ChangeStage
+) -> None:
     a = org(client)
     d = deal(client, a["id"], stage="qualified", probability=40)
     assert change(client, d["id"], "proposal")["probability"] == 50
 
 
-def test_probability_changed_with_stage_in_same_edit_is_kept(client: TestClient) -> None:
+def test_probability_changed_with_stage_in_same_edit_is_kept(
+    client: TestClient,
+) -> None:
     a = org(client)
     d = deal(client, a["id"], stage="qualified")
-    assert patch_deal(client, d["id"], stage="proposal", probability=60)["probability"] == 60
+    assert (
+        patch_deal(client, d["id"], stage="proposal", probability=60)["probability"]
+        == 60
+    )
     # Sending the old value back unchanged (as a form does) still resets it.
-    assert patch_deal(client, d["id"], stage="negotiation", probability=60)["probability"] == 75
+    assert (
+        patch_deal(client, d["id"], stage="negotiation", probability=60)["probability"]
+        == 75
+    )
 
 
 # ---------- C4 stage log ----------
@@ -135,7 +157,10 @@ def test_one_entry_per_stage_change(client: TestClient, change: ChangeStage) -> 
     d = deal(client, a["id"], stage="proposal")
     change(client, d["id"], "negotiation")
     change(client, d["id"], "won")
-    assert stage_entries(client, d["id"]) == ["Moved from Negotiation to Won", "Moved from Proposal to Negotiation"]
+    assert stage_entries(client, d["id"]) == [
+        "Moved from Negotiation to Won",
+        "Moved from Proposal to Negotiation",
+    ]
     entry = get_deal(client, d["id"])["timeline"][0]
     assert entry["deal_id"] == d["id"] and entry["subject_label"] == "Acme renewal"
 

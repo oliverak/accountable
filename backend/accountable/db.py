@@ -6,6 +6,7 @@ from pathlib import Path
 
 import sqlalchemy as sa
 from fastapi import Request
+from sqlalchemy import event
 from sqlalchemy.engine import Connection, Engine
 
 
@@ -15,14 +16,18 @@ class UTCDateTime(sa.types.TypeDecorator[datetime]):
     impl = sa.String(20)
     cache_ok = True
 
-    def process_bind_param(self, value: datetime | None, dialect: sa.Dialect) -> str | None:
+    def process_bind_param(
+        self, value: datetime | None, dialect: sa.Dialect
+    ) -> str | None:
         if value is None:
             return None
         if value.tzinfo is None:
             raise ValueError("naive datetime given; use an aware UTC datetime")
         return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    def process_result_value(self, value: str | None, dialect: sa.Dialect) -> datetime | None:
+    def process_result_value(
+        self, value: str | None, dialect: sa.Dialect
+    ) -> datetime | None:
         if value is None:
             return None
         return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
@@ -65,7 +70,9 @@ contacts = sa.Table(
     ),
     sa.Column("status", sa.String, nullable=False, server_default="lead"),
     *_timestamps(),
-    sa.CheckConstraint("status IN ('lead', 'qualified', 'customer')", name="contact_status"),
+    sa.CheckConstraint(
+        "status IN ('lead', 'qualified', 'customer')", name="contact_status"
+    ),
 )
 
 deals = sa.Table(
@@ -134,8 +141,8 @@ def make_engine(path: Path) -> Engine:
     path.parent.mkdir(parents=True, exist_ok=True)
     engine = sa.create_engine(f"sqlite:///{path.as_posix()}")
 
-    @sa.event.listens_for(engine, "connect")
-    def _enable_foreign_keys(dbapi_connection, _record) -> None:  # type: ignore[no-untyped-def]
+    @event.listens_for(engine, "connect")
+    def _enable_foreign_keys(dbapi_connection, _record) -> None:
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()

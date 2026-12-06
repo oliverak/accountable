@@ -3,8 +3,10 @@
 from decimal import ROUND_HALF_UP, Decimal
 
 
-def to_cents(dollars: Decimal | int | float) -> int:
-    return int((Decimal(str(dollars)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+def to_cents(dollars: Decimal | float) -> int:
+    return int(
+        (Decimal(str(dollars)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    )
 
 
 def to_dollars(cents: int) -> float:

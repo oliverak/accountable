@@ -15,7 +15,10 @@ TODAY = date(2026, 12, 5)
 
 def _rows(engine: Engine, table: sa.Table) -> list[dict]:
     with engine.connect() as conn:
-        return [dict(r._mapping) for r in conn.execute(sa.select(table).order_by(table.c.id))]
+        return [
+            dict(r._mapping)
+            for r in conn.execute(sa.select(table).order_by(table.c.id))
+        ]
 
 
 def test_counts(seeded_engine: Engine) -> None:
@@ -56,22 +59,37 @@ def test_positions_are_contiguous_per_stage(seeded_engine: Engine) -> None:
 
 
 def test_probabilities_match_stage_defaults(seeded_engine: Engine) -> None:
-    defaults = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
+    defaults = {
+        "new": 10,
+        "qualified": 25,
+        "proposal": 50,
+        "negotiation": 75,
+        "won": 100,
+        "lost": 0,
+    }
     for deal in _rows(seeded_engine, db.deals):
         assert deal["probability"] == defaults[deal["stage"]]
 
 
 def test_closed_deals_spread_over_past_12_months(seeded_engine: Engine) -> None:
-    closed = [d for d in _rows(seeded_engine, db.deals) if d["stage"] in ("won", "lost")]
+    closed = [
+        d for d in _rows(seeded_engine, db.deals) if d["stage"] in ("won", "lost")
+    ]
     year_ago = TODAY - timedelta(days=365)
     assert all(year_ago < d["close_date"] <= TODAY for d in closed)
-    won_months = {(d["close_date"].year, d["close_date"].month) for d in closed if d["stage"] == "won"}
+    won_months = {
+        (d["close_date"].year, d["close_date"].month)
+        for d in closed
+        if d["stage"] == "won"
+    }
     assert len(won_months) >= 10
     assert sum(d["closed_reason"] is not None for d in closed) > len(closed) / 2
 
 
 def test_open_deals_close_within_3_months_and_4_are_late(seeded_engine: Engine) -> None:
-    open_deals = [d for d in _rows(seeded_engine, db.deals) if d["stage"] in OPEN_STAGES]
+    open_deals = [
+        d for d in _rows(seeded_engine, db.deals) if d["stage"] in OPEN_STAGES
+    ]
     late = [d for d in open_deals if d["close_date"] < TODAY]
     assert len(late) == 4
     assert all(d["close_date"] <= TODAY + timedelta(days=92) for d in open_deals)
@@ -104,7 +122,9 @@ def test_activity_mix_and_links(seeded_engine: Engine) -> None:
 
 def test_stage_changes_match_deal_history(seeded_engine: Engine) -> None:
     deals = {d["id"]: d for d in _rows(seeded_engine, db.deals)}
-    changes = [a for a in _rows(seeded_engine, db.activities) if a["type"] == "stage_change"]
+    changes = [
+        a for a in _rows(seeded_engine, db.activities) if a["type"] == "stage_change"
+    ]
     labels = {"New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"}
     by_deal: dict[int, list[dict]] = {}
     for change in changes:
@@ -144,7 +164,7 @@ def test_empty_option(seeded_engine: Engine) -> None:
         assert _rows(seeded_engine, table) == []
 
 
-def test_command_line_uses_accountable_db(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_command_line_uses_accountable_db(tmp_path: Path, monkeypatch) -> None:
     path = tmp_path / "cli.db"
     monkeypatch.setenv("ACCOUNTABLE_DB", str(path))
     seed_main([])

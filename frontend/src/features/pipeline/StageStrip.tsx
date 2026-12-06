@@ -23,7 +23,9 @@ export function StageStrip({ columns, today }: Props) {
               {STAGE_LABELS[stage]} · <span className="num">{totals.count}</span>
             </div>
             <div className="strip-value num">{formatMoneyShort(totals.total_value)}</div>
-            <div className="strip-expected num">Exp. {formatMoneyShort(totals.expected_revenue)}</div>
+            <div className="strip-expected num">
+              Exp. {formatMoneyShort(totals.expected_revenue)}
+            </div>
           </div>
         )
       })}

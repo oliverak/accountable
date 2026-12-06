@@ -44,7 +44,9 @@ def _response(errors: dict[str, str]) -> JSONResponse:
 
 def install(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
-    async def _validation(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    async def _validation(
+        _request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
         return _response(field_errors(list(exc.errors())))
 
     @app.exception_handler(FieldError)

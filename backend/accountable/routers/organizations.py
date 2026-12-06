@@ -28,8 +28,10 @@ def list_organizations(conn: Conn) -> list[dict]:
 def create_organization(body: schemas.OrganizationCreate, conn: Conn) -> dict:
     now = config.now()
     new_id = conn.execute(
-        sa.insert(o).values(**body.model_dump(), created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        sa.insert(o)
+        .values(**body.model_dump(), created_at=now, updated_at=now)
+        .returning(o.c.id)
+    ).scalar_one()
     return _one(conn, new_id)
 
 
@@ -42,10 +44,14 @@ def get_organization(org_id: int, conn: Conn) -> dict:
 
 
 @router.patch("/{org_id}", response_model=schemas.Organization)
-def update_organization(org_id: int, body: schemas.OrganizationUpdate, conn: Conn) -> dict:
+def update_organization(
+    org_id: int, body: schemas.OrganizationUpdate, conn: Conn
+) -> dict:
     records.get_row(conn, o, org_id, "Organization")
     values = body.model_dump(exclude_unset=True)
-    conn.execute(sa.update(o).where(o.c.id == org_id).values(**values, updated_at=config.now()))
+    conn.execute(
+        sa.update(o).where(o.c.id == org_id).values(**values, updated_at=config.now())
+    )
     return _one(conn, org_id)
 
 

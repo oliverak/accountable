@@ -134,10 +134,22 @@ export interface Dashboard {
     count: number
     late_count: number
     expected_revenue: number
-    by_stage: { stage: Stage; label: string; count: number; value: number; expected_revenue: number }[]
+    by_stage: {
+      stage: Stage
+      label: string
+      count: number
+      value: number
+      expected_revenue: number
+    }[]
     closing_soon: Deal[]
   }
-  funnel: { stage: Stage; label: string; count: number; value: number; share_of_previous: number | null }[]
+  funnel: {
+    stage: Stage
+    label: string
+    count: number
+    value: number
+    share_of_previous: number | null
+  }[]
   follow_ups: FollowUp[]
   recent_activity: Activity[]
 }

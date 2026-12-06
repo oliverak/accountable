@@ -24,9 +24,28 @@ const columns: Column<Organization>[] = [
         </a>
       ) : null,
   },
-  { id: 'contacts', header: 'Contacts', value: (o) => o.contact_count, align: 'right', cell: (o) => <span className="num">{o.contact_count}</span> },
-  { id: 'open_deals', header: 'Open deals', value: (o) => o.open_deal_count, align: 'right', cell: (o) => <span className="num">{o.open_deal_count}</span> },
-  { id: 'open_value', header: 'Open value', value: (o) => o.open_value, align: 'right', cell: (o) => <Money value={o.open_value} />, searchable: false },
+  {
+    id: 'contacts',
+    header: 'Contacts',
+    value: (o) => o.contact_count,
+    align: 'right',
+    cell: (o) => <span className="num">{o.contact_count}</span>,
+  },
+  {
+    id: 'open_deals',
+    header: 'Open deals',
+    value: (o) => o.open_deal_count,
+    align: 'right',
+    cell: (o) => <span className="num">{o.open_deal_count}</span>,
+  },
+  {
+    id: 'open_value',
+    header: 'Open value',
+    value: (o) => o.open_value,
+    align: 'right',
+    cell: (o) => <Money value={o.open_value} />,
+    searchable: false,
+  },
 ]
 
 export function OrganizationsPage() {
@@ -37,7 +56,10 @@ export function OrganizationsPage() {
 
   return (
     <>
-      <PageHeader title="Organizations" note={query.data ? plural(query.data.length, 'organization') : undefined} />
+      <PageHeader
+        title="Organizations"
+        note={query.data ? plural(query.data.length, 'organization') : undefined}
+      />
       {query.isPending ? (
         <Loading />
       ) : query.isError ? (
@@ -66,7 +88,11 @@ export function OrganizationsPage() {
         />
       )}
       <OrganizationDialog open={adding} onOpenChange={setAdding} />
-      <OrganizationDialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} organization={editing} />
+      <OrganizationDialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        organization={editing}
+      />
       <DeleteRecordDialog kind="organization" record={deleting} onClose={() => setDeleting(null)} />
     </>
   )

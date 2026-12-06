@@ -29,7 +29,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const data: unknown = await response.json().catch(() => null)
   if (!response.ok) {
     const payload = (data ?? {}) as { detail?: unknown; errors?: Record<string, string> }
-    const message = typeof payload.detail === 'string' ? payload.detail : 'Something went wrong. Try again.'
+    const message =
+      typeof payload.detail === 'string' ? payload.detail : 'Something went wrong. Try again.'
     throw new ApiError(response.status, message, payload.errors ?? {})
   }
   return data as T

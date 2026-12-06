@@ -78,7 +78,12 @@ export const organizationSchema = z.object({
   notes: optionalText,
 })
 export type OrganizationForm = z.input<typeof organizationSchema>
-export const emptyOrganization: OrganizationForm = { name: '', website: '', industry: '', notes: '' }
+export const emptyOrganization: OrganizationForm = {
+  name: '',
+  website: '',
+  industry: '',
+  notes: '',
+}
 
 // ---------- contacts ----------
 
@@ -104,10 +109,7 @@ export const emptyContact: ContactForm = {
 
 export const dealSchema = z.object({
   name: required(MESSAGES.name),
-  organization_id: z
-    .string()
-    .min(1, MESSAGES.organization)
-    .transform(Number),
+  organization_id: z.string().min(1, MESSAGES.organization).transform(Number),
   main_contact_id: optionalId,
   stage: z.enum(['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'], MESSAGES.stage),
   value: money,

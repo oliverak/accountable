@@ -6,14 +6,20 @@ test.beforeAll(() => reseed())
 test('organization: name required and website format', async ({ page }) => {
   await page.goto('/organizations')
   await page.getByRole('button', { name: 'Add organization' }).click()
-  await dialog(page).getByLabel(/Website/).fill('not a site')
-  await dialog(page).getByLabel(/Website/).press('Enter')
+  await dialog(page)
+    .getByLabel(/Website/)
+    .fill('not a site')
+  await dialog(page)
+    .getByLabel(/Website/)
+    .press('Enter')
   await expect(dialog(page).getByText('Enter a name')).toBeVisible()
   await expect(dialog(page).getByText('Enter a valid website, such as acme.com')).toBeVisible()
   await expect(dialog(page).getByLabel('Name')).toBeFocused()
 
   await dialog(page).getByLabel('Name').fill('Valid Name')
-  await dialog(page).getByLabel(/Website/).fill('valid.example')
+  await dialog(page)
+    .getByLabel(/Website/)
+    .fill('valid.example')
   await expect(dialog(page).getByText('Enter a name')).toHaveCount(0)
   await expect(dialog(page).getByText(/Enter a valid website/)).toHaveCount(0)
 })
@@ -30,16 +36,22 @@ test('contact: email checked when leaving the field', async ({ page }) => {
 test('deal: organization, value and probability rules', async ({ page }) => {
   await page.goto('/deals')
   await page.getByRole('button', { name: 'Add deal' }).click()
-  await dialog(page).getByLabel(/Probability/).fill('150')
+  await dialog(page)
+    .getByLabel(/Probability/)
+    .fill('150')
   await dialog(page).getByRole('button', { name: 'Add deal' }).click()
   await expect(dialog(page).getByText('Enter a name')).toBeVisible()
-  await expect(dialog(page).locator('.field-error', { hasText: 'Choose an organization' })).toBeVisible()
+  await expect(
+    dialog(page).locator('.field-error', { hasText: 'Choose an organization' }),
+  ).toBeVisible()
   await expect(dialog(page).getByText('Enter a value')).toBeVisible()
   await expect(dialog(page).getByText('Enter a whole number from 0 to 100')).toBeVisible()
 
   await dialog(page).getByLabel(/Value/).fill('12.345')
   await dialog(page).getByLabel(/Value/).press('Tab')
-  await expect(dialog(page).getByText('Enter an amount of 0 or more, with at most 2 decimals')).toBeVisible()
+  await expect(
+    dialog(page).getByText('Enter an amount of 0 or more, with at most 2 decimals'),
+  ).toBeVisible()
 })
 
 test('activity: description required', async ({ page }) => {

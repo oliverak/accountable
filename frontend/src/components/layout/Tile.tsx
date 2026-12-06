@@ -11,7 +11,16 @@ type Props = {
   children: ReactNode
 }
 
-export function Tile({ title, subtitle, aside, span, dark = false, className = '', style, children }: Props) {
+export function Tile({
+  title,
+  subtitle,
+  aside,
+  span,
+  dark = false,
+  className = '',
+  style,
+  children,
+}: Props) {
   return (
     <section
       className={`tile${dark ? ' tile-dark' : ''} ${className}`.trim()}

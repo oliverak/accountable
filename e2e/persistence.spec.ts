@@ -24,7 +24,8 @@ async function waitForHealth(url: string) {
 }
 
 function stop(server: ChildProcess) {
-  if (process.platform === 'win32') execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' })
+  if (process.platform === 'win32')
+    execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' })
   else server.kill()
 }
 
@@ -36,7 +37,11 @@ test('changes survive a server restart', async ({ page }) => {
   await expect(row(page, 'Persistent Partners')).toBeVisible()
 
   // A second, freshly started server process reads the same database file.
-  const server = spawn('uv', ['run', 'uvicorn', 'accountable.main:app', '--port', String(SECOND_PORT)], { env })
+  const server = spawn(
+    'uv',
+    ['run', 'uvicorn', 'accountable.main:app', '--port', String(SECOND_PORT)],
+    { env },
+  )
   try {
     await waitForHealth(`http://127.0.0.1:${SECOND_PORT}/api/health`)
     const orgs = await (await fetch(`http://127.0.0.1:${SECOND_PORT}/api/organizations`)).json()

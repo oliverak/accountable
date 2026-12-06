@@ -28,7 +28,11 @@ export function OrganizationPage() {
       <LoadError
         error={query.error}
         onRetry={() => query.refetch()}
-        notFound={{ what: 'organization', backTo: '/organizations', backLabel: 'Back to organizations' }}
+        notFound={{
+          what: 'organization',
+          backTo: '/organizations',
+          backLabel: 'Back to organizations',
+        }}
       />
     )
   }
@@ -88,7 +92,9 @@ export function OrganizationPage() {
               </div>
               <div>
                 <dt>Notes</dt>
-                <dd style={{ whiteSpace: 'pre-wrap' }}>{org.notes ?? <span className="muted">None</span>}</dd>
+                <dd style={{ whiteSpace: 'pre-wrap' }}>
+                  {org.notes ?? <span className="muted">None</span>}
+                </dd>
               </div>
             </dl>
           </section>
@@ -98,12 +104,20 @@ export function OrganizationPage() {
           <section className="tile">
             <header className="tile-header">
               <h2>Contacts</h2>
-              <button type="button" className="btn btn-ghost btn-small" onClick={() => setAddingContact(true)}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-small"
+                onClick={() => setAddingContact(true)}
+              >
                 Add contact
               </button>
             </header>
             {org.contacts.length === 0 ? (
-              <EmptyState compact title="No contacts yet" text="Add the people you deal with here." />
+              <EmptyState
+                compact
+                title="No contacts yet"
+                text="Add the people you deal with here."
+              />
             ) : (
               <ul className="link-list" aria-label="Contacts">
                 {org.contacts.map((c) => (
@@ -124,12 +138,20 @@ export function OrganizationPage() {
           <section className="tile">
             <header className="tile-header">
               <h2>Deals</h2>
-              <button type="button" className="btn btn-ghost btn-small" onClick={() => setAddingDeal(true)}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-small"
+                onClick={() => setAddingDeal(true)}
+              >
                 Add deal
               </button>
             </header>
             {org.deals.length === 0 ? (
-              <EmptyState compact title="No deals yet" text="Add a deal to track what you might sell here." />
+              <EmptyState
+                compact
+                title="No deals yet"
+                text="Add a deal to track what you might sell here."
+              />
             ) : (
               <ul className="link-list" aria-label="Deals">
                 {org.deals.map((d) => (
@@ -153,8 +175,16 @@ export function OrganizationPage() {
       </div>
 
       <OrganizationDialog open={editing} onOpenChange={setEditing} organization={org} />
-      <ContactDialog open={addingContact} onOpenChange={setAddingContact} initial={{ organization_id: String(org.id) }} />
-      <DealDialog open={addingDeal} onOpenChange={setAddingDeal} initial={{ organization_id: String(org.id) }} />
+      <ContactDialog
+        open={addingContact}
+        onOpenChange={setAddingContact}
+        initial={{ organization_id: String(org.id) }}
+      />
+      <DealDialog
+        open={addingDeal}
+        onOpenChange={setAddingDeal}
+        initial={{ organization_id: String(org.id) }}
+      />
       <DeleteRecordDialog
         kind="organization"
         record={deleting ? org : null}

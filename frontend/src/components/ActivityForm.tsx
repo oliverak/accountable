@@ -45,7 +45,13 @@ export function ActivityDialog({ open, onOpenChange, subject, activity }: Props)
         follow_up_date: activity.follow_up_date ?? '',
         follow_up_done: activity.follow_up_done,
       }
-    : { type: 'note', description: '', occurred_at: toLocalInput(), follow_up_date: '', follow_up_done: false }
+    : {
+        type: 'note',
+        description: '',
+        occurred_at: toLocalInput(),
+        follow_up_date: '',
+        follow_up_done: false,
+      }
 
   return (
     <FormDialog
@@ -67,8 +73,7 @@ export function ActivityDialog({ open, onOpenChange, subject, activity }: Props)
           })
           toast.show('Activity saved')
         } else {
-          const { follow_up_done: _done, ...rest } = output
-          await create.mutateAsync({ ...rest, ...subject })
+          await create.mutateAsync({ ...output, ...subject })
           toast.show('Activity logged')
         }
       }}
@@ -79,7 +84,9 @@ export function ActivityDialog({ open, onOpenChange, subject, activity }: Props)
         <TextField name="occurred_at" label="When" type="datetime-local" />
         <TextField name="follow_up_date" label="Follow up on" type="date" optional />
       </div>
-      {editing && activity?.follow_up_date ? <CheckboxField name="follow_up_done" label="Follow-up done" /> : null}
+      {editing && activity?.follow_up_date ? (
+        <CheckboxField name="follow_up_done" label="Follow-up done" />
+      ) : null}
     </FormDialog>
   )
 }

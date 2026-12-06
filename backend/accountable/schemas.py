@@ -1,19 +1,27 @@
 """Pydantic request and response models with the field rules V1 and V2."""
 
+from collections.abc import Callable
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from email_validator import EmailNotValidError, validate_email
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    model_validator,
+)
 
 ContactStatus = Literal["lead", "qualified", "customer"]
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 ActivityType = Literal["note", "call", "email", "stage_change"]
 LoggedType = Literal["note", "call", "email"]
 
-MAX_VALUE = Decimal("1000000000")
+MAX_VALUE = Decimal(1000000000)
 
 # Messages shown under a field. The frontend's Zod schemas use the same wording.
 REQUIRED = {
@@ -44,7 +52,7 @@ INVALID = {
 }
 
 
-def _required(field: str):  # type: ignore[no-untyped-def]
+def _required(field: str) -> Callable[[object], object]:
     def check(value: object) -> object:
         if value is None or (isinstance(value, str) and not value.strip()):
             raise ValueError(REQUIRED[field])
@@ -89,13 +97,16 @@ def _website(value: str | None) -> str | None:
 def _money(value: object) -> object:
     if value is None or value == "":
         raise ValueError(REQUIRED["value"])
-    if isinstance(value, bool):
-        raise ValueError(INVALID["value"])
-    try:
+    try:  # Decimal("True") fails too, so booleans are rejected here
         amount = Decimal(str(value))
     except InvalidOperation:
         raise ValueError(INVALID["value"]) from None
-    if not amount.is_finite() or amount < 0 or amount > MAX_VALUE or amount != amount.quantize(Decimal("0.01")):
+    if (
+        not amount.is_finite()
+        or amount < 0
+        or amount > MAX_VALUE
+        or amount != amount.quantize(Decimal("0.01"))
+    ):
         raise ValueError(INVALID["value"])
     return amount
 
@@ -103,7 +114,11 @@ def _money(value: object) -> object:
 def _probability(value: object) -> object:
     if value is None:
         return None
-    if isinstance(value, bool) or not isinstance(value, int | float) or value != int(value):
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int | float)
+        or value != int(value)
+    ):
         raise ValueError(INVALID["probability"])
     if not 0 <= value <= 100:
         raise ValueError(INVALID["probability"])
@@ -115,21 +130,26 @@ def _aware(value: datetime) -> datetime:
     return value if value.tzinfo else value.astimezone()
 
 
-def Required(kind: object, field: str):  # type: ignore[no-untyped-def]  # noqa: N802
-    """A field that may be left out of an update, but never sent as null or blank."""
-    return Annotated[kind | None, BeforeValidator(_required(field))]  # type: ignore[operator]
-
-
-def RequiredText(field: str):  # type: ignore[no-untyped-def]  # noqa: N802
-    return Required(str, field)
-
-
 OptionalText = Annotated[str | None, BeforeValidator(_optional_text)]
 Email = Annotated[str | None, BeforeValidator(_optional_text), AfterValidator(_email)]
-Website = Annotated[str | None, BeforeValidator(_optional_text), AfterValidator(_website)]
+Website = Annotated[
+    str | None, BeforeValidator(_optional_text), AfterValidator(_website)
+]
 Money = Annotated[Decimal | None, BeforeValidator(_money)]
 Probability = Annotated[int | None, BeforeValidator(_probability)]
 AwareDatetime = Annotated[datetime, AfterValidator(_aware)]
+
+# Fields that may be left out of an update, but never sent as null or blank.
+RequiredName = Annotated[str | None, BeforeValidator(_required("name"))]
+RequiredDescription = Annotated[str | None, BeforeValidator(_required("description"))]
+RequiredOrganization = Annotated[
+    int | None, BeforeValidator(_required("organization_id"))
+]
+RequiredStage = Annotated[Stage | None, BeforeValidator(_required("stage"))]
+RequiredActivityType = Annotated[LoggedType | None, BeforeValidator(_required("type"))]
+RequiredOccurredAt = Annotated[
+    AwareDatetime | None, BeforeValidator(_required("occurred_at"))
+]
 
 
 class Input(BaseModel):
@@ -140,14 +160,14 @@ class Input(BaseModel):
 
 
 class OrganizationCreate(Input):
-    name: RequiredText("name")
+    name: RequiredName
     website: Website = None
     industry: OptionalText = None
     notes: OptionalText = None
 
 
 class OrganizationUpdate(Input):
-    name: RequiredText("name") = None
+    name: RequiredName = None
     website: Website = None
     industry: OptionalText = None
     notes: OptionalText = None
@@ -157,7 +177,7 @@ class OrganizationUpdate(Input):
 
 
 class ContactCreate(Input):
-    name: RequiredText("name")
+    name: RequiredName
     email: Email = None
     phone: OptionalText = None
     job_title: OptionalText = None
@@ -166,7 +186,7 @@ class ContactCreate(Input):
 
 
 class ContactUpdate(Input):
-    name: RequiredText("name") = None
+    name: RequiredName = None
     email: Email = None
     phone: OptionalText = None
     job_title: OptionalText = None
@@ -178,10 +198,10 @@ class ContactUpdate(Input):
 
 
 class DealCreate(Input):
-    name: RequiredText("name")
-    organization_id: Required(int, "organization_id")
+    name: RequiredName
+    organization_id: RequiredOrganization
     main_contact_id: int | None = None
-    stage: Required(Stage, "stage")
+    stage: RequiredStage
     value: Money
     probability: Probability = None
     close_date: date | None = None
@@ -189,10 +209,10 @@ class DealCreate(Input):
 
 
 class DealUpdate(Input):
-    name: RequiredText("name") = None
-    organization_id: Required(int, "organization_id") = None
+    name: RequiredName = None
+    organization_id: RequiredOrganization = None
     main_contact_id: int | None = None
-    stage: Required(Stage, "stage") = None
+    stage: RequiredStage = None
     value: Money = None
     probability: Probability = None
     close_date: date | None = None
@@ -209,9 +229,9 @@ class DealMove(Input):
 
 
 class ActivityCreate(Input):
-    type: Required(LoggedType, "type")
-    description: RequiredText("description")
-    occurred_at: Required(AwareDatetime, "occurred_at")
+    type: RequiredActivityType
+    description: RequiredDescription
+    occurred_at: RequiredOccurredAt
     contact_id: int | None = None
     deal_id: int | None = None
     follow_up_date: date | None = None
@@ -225,9 +245,9 @@ class ActivityCreate(Input):
 
 
 class ActivityUpdate(Input):
-    type: Required(LoggedType, "type") = None
-    description: RequiredText("description") = None
-    occurred_at: Required(AwareDatetime, "occurred_at") = None
+    type: RequiredActivityType = None
+    description: RequiredDescription = None
+    occurred_at: RequiredOccurredAt = None
     follow_up_date: date | None = None
     follow_up_done: bool | None = None
 

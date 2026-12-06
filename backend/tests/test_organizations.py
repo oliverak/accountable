@@ -38,7 +38,12 @@ def test_detail_lists_linked_records(client: TestClient) -> None:
 
 def test_update_is_partial(client: TestClient) -> None:
     a = org(client, "Acme", industry="Retail")
-    updated = ok(client.patch(f"/api/organizations/{a['id']}", json={"name": "Acme Ltd", "website": "acme.io"}))
+    updated = ok(
+        client.patch(
+            f"/api/organizations/{a['id']}",
+            json={"name": "Acme Ltd", "website": "acme.io"},
+        )
+    )
     assert updated["name"] == "Acme Ltd"
     assert updated["industry"] == "Retail"
     assert updated["website"] == "https://acme.io"
@@ -50,5 +55,8 @@ def test_delete_and_not_found(client: TestClient) -> None:
     a = org(client)
     ok(client.delete(f"/api/organizations/{a['id']}"), 204)
     assert client.get(f"/api/organizations/{a['id']}").status_code == 404
-    assert client.patch(f"/api/organizations/{a['id']}", json={"name": "X"}).status_code == 404
+    assert (
+        client.patch(f"/api/organizations/{a['id']}", json={"name": "X"}).status_code
+        == 404
+    )
     assert client.delete(f"/api/organizations/{a['id']}").status_code == 404

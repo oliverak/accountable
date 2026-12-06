@@ -35,7 +35,12 @@ describe('ConfirmDelete', () => {
         open
         onOpenChange={onOpenChange}
         name="Acme"
-        description={impactMessage('organization', { name: 'Acme', contacts: 3, deals: 2, activities: 5 })}
+        description={impactMessage('organization', {
+          name: 'Acme',
+          contacts: 3,
+          deals: 2,
+          activities: 5,
+        })}
         onConfirm={onConfirm}
       />,
     )
@@ -46,7 +51,9 @@ describe('ConfirmDelete', () => {
     setup()
     expect(screen.getByRole('alertdialog', { name: 'Delete Acme?' })).toBeInTheDocument()
     expect(
-      screen.getByText('3 contacts and 2 deals will no longer be linked to an organization. 5 activities will be kept.'),
+      screen.getByText(
+        '3 contacts and 2 deals will no longer be linked to an organization. 5 activities will be kept.',
+      ),
     ).toBeInTheDocument()
   })
 
@@ -58,7 +65,9 @@ describe('ConfirmDelete', () => {
   })
 
   it('keeps the dialog open and shows the error when the delete fails', async () => {
-    const { user, onOpenChange } = setup(vi.fn().mockRejectedValue(new ApiError(500, 'Server error')))
+    const { user, onOpenChange } = setup(
+      vi.fn().mockRejectedValue(new ApiError(500, 'Server error')),
+    )
     await user.click(screen.getByRole('button', { name: 'Delete' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Server error')
     expect(onOpenChange).not.toHaveBeenCalledWith(false)

@@ -6,7 +6,11 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(() => reseed())
 
 const usd = (value: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value)
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  }).format(value)
 
 async function figures(page: Page) {
   return (await page.request.get('/api/dashboard')).json()
@@ -28,15 +32,21 @@ test('headline figures match the sample data', async ({ page }) => {
   await expect(page.getByTestId('open-value')).toHaveText(usd(data.open.value))
   await expect(page.getByText('22 deals')).toBeVisible()
   await expect(page.getByRole('link', { name: '4 late' })).toBeVisible()
-  await expect(page.getByTestId('expected-revenue')).toHaveText(usd(Math.round(data.open.expected_revenue)))
+  await expect(page.getByTestId('expected-revenue')).toHaveText(
+    usd(Math.round(data.open.expected_revenue)),
+  )
   await expect(page.getByText('4 overdue · 2 today · 4 upcoming')).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem')).toHaveCount(10)
+  await expect(
+    page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem'),
+  ).toHaveCount(10)
 })
 
 test('line chart, bar chart and funnel are drawn', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.revenue-tile .recharts-area-curve')).toBeVisible()
-  await expect(page.locator('.revenue-tile').getByText('$120K', { exact: true }).first()).toBeVisible()
+  await expect(
+    page.locator('.revenue-tile').getByText('$120K', { exact: true }).first(),
+  ).toBeVisible()
   await expect(page.locator('.closed-chart .recharts-bar-rectangle').first()).toBeVisible()
   await expect(page.locator('svg.funnel path')).toHaveCount(5)
   for (const stage of ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won']) {
@@ -59,10 +69,12 @@ test('winning a deal raises revenue won and deals won', async ({ page }) => {
 
   await page.goto('/')
   await expect(page.getByTestId('deals-won')).toHaveText('13')
-  await expect(page.getByTestId('revenue-won')).toHaveText(usd(before.revenue.won_value + deal.value))
-  await expect(page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem').first()).toContainText(
-    `${deal.name} · Moved from Negotiation to Won`,
+  await expect(page.getByTestId('revenue-won')).toHaveText(
+    usd(before.revenue.won_value + deal.value),
   )
+  await expect(
+    page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem').first(),
+  ).toContainText(`${deal.name} · Moved from Negotiation to Won`)
 })
 
 test('a new follow-up appears, and Done takes it away', async ({ page }) => {
@@ -70,7 +82,10 @@ test('a new follow-up appears, and Done takes it away', async ({ page }) => {
   await page.getByRole('button', { name: 'Log activity' }).click()
   await page.getByRole('dialog').getByLabel('Type').selectOption('call')
   await page.getByRole('dialog').getByLabel('Description').fill('Call back about the renewal')
-  await page.getByRole('dialog').getByLabel(/Follow up on/).fill('2026-12-05')
+  await page
+    .getByRole('dialog')
+    .getByLabel(/Follow up on/)
+    .fill('2026-12-05')
   await page.getByRole('dialog').getByRole('button', { name: 'Log activity' }).click()
   await expectToast(page, 'Activity logged')
 
@@ -91,7 +106,12 @@ test('activity on a deleted record shows "(deleted)"', async ({ page }) => {
     await page.request.post('/api/contacts', { data: { name: 'Temporary Tess' } })
   ).json()
   await page.request.post('/api/activities', {
-    data: { type: 'note', description: 'Met at the trade fair', occurred_at: '2026-12-05T09:30:00', contact_id: contact.id },
+    data: {
+      type: 'note',
+      description: 'Met at the trade fair',
+      occurred_at: '2026-12-05T09:30:00',
+      contact_id: contact.id,
+    },
   })
   await page.request.delete(`/api/contacts/${contact.id}`)
 

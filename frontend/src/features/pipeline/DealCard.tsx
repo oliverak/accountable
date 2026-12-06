@@ -16,7 +16,13 @@ type Props = {
 /** P2: open-stage cards show the full picture; closed-stage cards are compact. */
 export function DealCard({ deal, lifted = false, cardRef, style, className = '', ...rest }: Props) {
   const closed = isClosed(deal.stage)
-  const classes = ['deal-card', closed ? 'closed' : '', deal.is_late ? 'late' : '', lifted ? 'lifted' : '', className]
+  const classes = [
+    'deal-card',
+    closed ? 'closed' : '',
+    deal.is_late ? 'late' : '',
+    lifted ? 'lifted' : '',
+    className,
+  ]
     .filter(Boolean)
     .join(' ')
 

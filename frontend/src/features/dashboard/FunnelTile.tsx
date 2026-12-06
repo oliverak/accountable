@@ -26,10 +26,21 @@ export function FunnelTile({ funnel }: { funnel: Dashboard['funnel'] }) {
         </div>
       </header>
       {max === 0 ? (
-        <EmptyState compact title="No deals yet" text="The funnel fills in as deals move through the stages." />
+        <EmptyState
+          compact
+          title="No deals yet"
+          text="The funnel fills in as deals move through the stages."
+        />
       ) : (
         <>
-          <svg className="funnel" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width="100%" height={HEIGHT} aria-hidden="true" preserveAspectRatio="none">
+          <svg
+            className="funnel"
+            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+            width="100%"
+            height={HEIGHT}
+            aria-hidden="true"
+            preserveAspectRatio="none"
+          >
             {funnel.map((stage, i) => {
               const h0 = height(stage.value)
               const h1 = i + 1 < funnel.length ? height(funnel[i + 1].value) : h0
@@ -57,7 +68,9 @@ export function FunnelTile({ funnel }: { funnel: Dashboard['funnel'] }) {
                   {formatMoneyShort(stage.value)}
                 </b>
                 <span className="funnel-share num">
-                  {i === 0 ? plural(stage.count, 'deal') : `${formatPercent(stage.share_of_previous)} of previous`}
+                  {i === 0
+                    ? plural(stage.count, 'deal')
+                    : `${formatPercent(stage.share_of_previous)} of previous`}
                 </span>
               </li>
             ))}

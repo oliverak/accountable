@@ -5,7 +5,7 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 
-def ok(response, status: int = 200) -> Any:  # type: ignore[no-untyped-def]
+def ok(response, status: int = 200) -> Any:
     assert response.status_code == status, response.text
     return response.json() if response.content else None
 
@@ -18,15 +18,37 @@ def contact(client: TestClient, name: str = "Ann Lee", **extra: Any) -> dict:
     return ok(client.post("/api/contacts", json={"name": name, **extra}), 201)
 
 
-def deal(client: TestClient, org_id: int, name: str = "Acme renewal", stage: str = "new",
-         value: float = 1000, **extra: Any) -> dict:
-    body = {"name": name, "organization_id": org_id, "stage": stage, "value": value, **extra}
+def deal(
+    client: TestClient,
+    org_id: int,
+    name: str = "Acme renewal",
+    stage: str = "new",
+    value: float = 1000,
+    **extra: Any,
+) -> dict:
+    body = {
+        "name": name,
+        "organization_id": org_id,
+        "stage": stage,
+        "value": value,
+        **extra,
+    }
     return ok(client.post("/api/deals", json=body), 201)
 
 
-def activity(client: TestClient, description: str = "Called", type: str = "call",
-             occurred_at: str = "2026-12-01T10:00:00Z", **extra: Any) -> dict:
-    body = {"type": type, "description": description, "occurred_at": occurred_at, **extra}
+def activity(
+    client: TestClient,
+    description: str = "Called",
+    type: str = "call",
+    occurred_at: str = "2026-12-01T10:00:00Z",
+    **extra: Any,
+) -> dict:
+    body = {
+        "type": type,
+        "description": description,
+        "occurred_at": occurred_at,
+        **extra,
+    }
     return ok(client.post("/api/activities", json=body), 201)
 
 
@@ -38,8 +60,14 @@ def patch_deal(client: TestClient, deal_id: int, **changes: Any) -> dict:
     return ok(client.patch(f"/api/deals/{deal_id}", json=changes))
 
 
-def move(client: TestClient, deal_id: int, stage: str, index: int, **extra: Any) -> dict:
-    return ok(client.post(f"/api/deals/{deal_id}/move", json={"stage": stage, "index": index, **extra}))
+def move(
+    client: TestClient, deal_id: int, stage: str, index: int, **extra: Any
+) -> dict:
+    return ok(
+        client.post(
+            f"/api/deals/{deal_id}/move", json={"stage": stage, "index": index, **extra}
+        )
+    )
 
 
 def column(board: dict, stage: str) -> list[dict]:

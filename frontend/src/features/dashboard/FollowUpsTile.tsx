@@ -8,13 +8,19 @@ import { useToast } from '../../components/useToast'
 import { ACTIVITY_STYLE } from '../../lib/activities'
 import { formatDue, formatShortDate } from '../../lib/format'
 
-const STATE_COLOR = { overdue: 'var(--raspberry)', today: 'var(--marigold)', upcoming: 'var(--mist)' }
+const STATE_COLOR = {
+  overdue: 'var(--raspberry)',
+  today: 'var(--marigold)',
+  upcoming: 'var(--mist)',
+}
 const SHOWN = 6
 
 /** Link to the contact or deal an activity belongs to, or its saved name once that is deleted. */
 export function SubjectLink({ activity }: { activity: Activity }) {
-  if (activity.deal_id !== null) return <Link to={`/deals/${activity.deal_id}`}>{activity.deal_name}</Link>
-  if (activity.contact_id !== null) return <Link to={`/contacts/${activity.contact_id}`}>{activity.contact_name}</Link>
+  if (activity.deal_id !== null)
+    return <Link to={`/deals/${activity.deal_id}`}>{activity.deal_name}</Link>
+  if (activity.contact_id !== null)
+    return <Link to={`/contacts/${activity.contact_id}`}>{activity.contact_name}</Link>
   return <span className="deleted-subject">{activity.subject_label} (deleted)</span>
 }
 
@@ -23,7 +29,8 @@ export function FollowUpsTile({ followUps }: { followUps: FollowUp[] }) {
   const update = useUpdateActivity()
   const toast = useToast()
   const [showAll, setShowAll] = useState(false)
-  const count = (state: FollowUp['due_state']) => followUps.filter((f) => f.due_state === state).length
+  const count = (state: FollowUp['due_state']) =>
+    followUps.filter((f) => f.due_state === state).length
   const shown = showAll ? followUps : followUps.slice(0, SHOWN)
 
   const done = async (followUp: FollowUp) => {
@@ -63,7 +70,11 @@ export function FollowUpsTile({ followUps }: { followUps: FollowUp[] }) {
           <ul className="follow-ups" aria-label="Open follow-ups">
             {shown.map((f) => (
               <li key={f.id} data-state={f.due_state}>
-                <span className="state-dot" style={{ background: STATE_COLOR[f.due_state] }} aria-hidden="true" />
+                <span
+                  className="state-dot"
+                  style={{ background: STATE_COLOR[f.due_state] }}
+                  aria-hidden="true"
+                />
                 <div className="follow-up-text">
                   <div className="t">{f.description}</div>
                   <div className="s">
@@ -72,7 +83,9 @@ export function FollowUpsTile({ followUps }: { followUps: FollowUp[] }) {
                 </div>
                 <div className="follow-up-end">
                   <span className={`due due-${f.due_state}`}>
-                    {f.due_state === 'upcoming' ? formatShortDate(f.follow_up_date) : formatDue(f.due_in_days)}
+                    {f.due_state === 'upcoming'
+                      ? formatShortDate(f.follow_up_date)
+                      : formatDue(f.due_in_days)}
                   </span>
                   <button
                     type="button"
@@ -87,7 +100,11 @@ export function FollowUpsTile({ followUps }: { followUps: FollowUp[] }) {
             ))}
           </ul>
           {followUps.length > SHOWN ? (
-            <button type="button" className="btn btn-quiet btn-small show-more" onClick={() => setShowAll((v) => !v)}>
+            <button
+              type="button"
+              className="btn btn-quiet btn-small show-more"
+              onClick={() => setShowAll((v) => !v)}
+            >
               {showAll ? 'Show fewer' : `Show all ${followUps.length}`}
             </button>
           ) : null}

@@ -45,7 +45,9 @@ def test_delete_organization_unlinks(client: TestClient, graph: dict) -> None:
         assert c["organization_id"] is None
     deals = ok(client.get("/api/deals"))
     assert len(deals) == 2
-    assert all(d["organization_id"] is None and d["organization_name"] is None for d in deals)
+    assert all(
+        d["organization_id"] is None and d["organization_name"] is None for d in deals
+    )
     assert all(d["main_contact_id"] == graph["ann"]["id"] for d in deals)
 
 

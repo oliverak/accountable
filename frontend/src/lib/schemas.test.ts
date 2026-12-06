@@ -11,7 +11,10 @@ import {
   organizationSchema,
 } from './schemas'
 
-function fieldErrors(result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) {
+function fieldErrors(result: {
+  success: boolean
+  error?: { issues: { path: PropertyKey[]; message: string }[] }
+}) {
   const errors: Record<string, string> = {}
   for (const issue of result.error?.issues ?? []) errors[String(issue.path[0])] ??= issue.message
   return errors
@@ -20,8 +23,12 @@ function fieldErrors(result: { success: boolean; error?: { issues: { path: Prope
 describe('required fields (V1)', () => {
   it('organization and contact need a name', () => {
     for (const name of ['', '   ']) {
-      expect(fieldErrors(organizationSchema.safeParse({ ...emptyOrganization, name }))).toEqual({ name: MESSAGES.name })
-      expect(fieldErrors(contactSchema.safeParse({ ...emptyContact, name }))).toEqual({ name: MESSAGES.name })
+      expect(fieldErrors(organizationSchema.safeParse({ ...emptyOrganization, name }))).toEqual({
+        name: MESSAGES.name,
+      })
+      expect(fieldErrors(contactSchema.safeParse({ ...emptyContact, name }))).toEqual({
+        name: MESSAGES.name,
+      })
     }
   })
 
@@ -35,7 +42,12 @@ describe('required fields (V1)', () => {
   })
 
   it('activity needs type, description and time', () => {
-    const result = activitySchema.safeParse({ type: '', description: ' ', occurred_at: '', follow_up_date: '' })
+    const result = activitySchema.safeParse({
+      type: '',
+      description: ' ',
+      occurred_at: '',
+      follow_up_date: '',
+    })
     expect(Object.keys(fieldErrors(result)).sort()).toEqual(['description', 'occurred_at', 'type'])
   })
 })
@@ -48,15 +60,22 @@ describe('formats and ranges (V2)', () => {
   })
 
   it('accepts a good or blank email', () => {
-    expect(contactSchema.parse({ ...emptyContact, name: 'Ann', email: 'Ann.Lee@Acme.com' }).email).toBe('Ann.Lee@Acme.com')
+    expect(
+      contactSchema.parse({ ...emptyContact, name: 'Ann', email: 'Ann.Lee@Acme.com' }).email,
+    ).toBe('Ann.Lee@Acme.com')
     expect(contactSchema.parse({ ...emptyContact, name: 'Ann', email: '' }).email).toBeNull()
   })
 
-  it.each(['acme', 'ftp://acme.com', 'http://', 'acme .com', 'https://.com'])('rejects website %s', (website) => {
-    expect(fieldErrors(organizationSchema.safeParse({ ...emptyOrganization, name: 'A', website }))).toEqual({
-      website: MESSAGES.website,
-    })
-  })
+  it.each(['acme', 'ftp://acme.com', 'http://', 'acme .com', 'https://.com'])(
+    'rejects website %s',
+    (website) => {
+      expect(
+        fieldErrors(organizationSchema.safeParse({ ...emptyOrganization, name: 'A', website })),
+      ).toEqual({
+        website: MESSAGES.website,
+      })
+    },
+  )
 
   it.each([
     ['acme.com', 'https://acme.com'],
@@ -65,7 +84,9 @@ describe('formats and ranges (V2)', () => {
     ['  acme.com  ', 'https://acme.com'],
     ['', null],
   ])('saves website %s as %s', (website, saved) => {
-    expect(organizationSchema.parse({ ...emptyOrganization, name: 'A', website }).website).toBe(saved)
+    expect(organizationSchema.parse({ ...emptyOrganization, name: 'A', website }).website).toBe(
+      saved,
+    )
   })
 
   const deal = { ...emptyDeal, name: 'D', organization_id: '1' }
@@ -91,7 +112,9 @@ describe('formats and ranges (V2)', () => {
   })
 
   it('turns blanks into nulls and ids into numbers', () => {
-    expect(dealSchema.parse({ ...deal, value: '10', probability: '', main_contact_id: '4' })).toMatchObject({
+    expect(
+      dealSchema.parse({ ...deal, value: '10', probability: '', main_contact_id: '4' }),
+    ).toMatchObject({
       organization_id: 1,
       main_contact_id: 4,
       probability: null,

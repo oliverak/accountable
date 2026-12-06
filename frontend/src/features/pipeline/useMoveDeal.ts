@@ -4,14 +4,27 @@ import { keys } from '../../api/hooks'
 import type { Deal, MoveInput, Pipeline, Stage } from '../../api/types'
 import { useToast } from '../../components/useToast'
 import { todayISO } from '../../lib/dates'
-import { DEFAULT_PROBABILITY, boardTotals, columnTotals, expectedRevenue, isClosed, isLate } from '../../lib/deals'
+import {
+  DEFAULT_PROBABILITY,
+  boardTotals,
+  columnTotals,
+  expectedRevenue,
+  isClosed,
+  isLate,
+} from '../../lib/deals'
 
 /**
  * The board as it will look once the server applies the move: the card sits at
  * `index` in its new column, stage rules C1 to C3 are applied to the card, and
  * every count and total is recomputed. The server's answer replaces this.
  */
-export function applyMove(board: Pipeline, dealId: number, stage: Stage, index: number, today: string): Pipeline {
+export function applyMove(
+  board: Pipeline,
+  dealId: number,
+  stage: Stage,
+  index: number,
+  today: string,
+): Pipeline {
   const deal = board.columns.flatMap((c) => c.deals).find((d) => d.id === dealId)
   if (!deal) return board
 
@@ -32,7 +45,9 @@ export function applyMove(board: Pipeline, dealId: number, stage: Stage, index: 
   const columns = board.columns.map((column) => {
     const deals = column.deals.filter((d) => d.id !== dealId)
     if (column.stage === stage) deals.splice(Math.min(index, deals.length), 0, moved)
-    const positioned = deals.map((d, position) => (d.position === position ? d : { ...d, position }))
+    const positioned = deals.map((d, position) =>
+      d.position === position ? d : { ...d, position },
+    )
     const totals = columnTotals(positioned)
     return { ...column, deals: positioned, ...totals }
   })
@@ -51,7 +66,8 @@ export function useMoveDeal() {
     onMutate: async ({ deal, stage, index }) => {
       await client.cancelQueries({ queryKey: keys.pipeline })
       const previous = client.getQueryData<Pipeline>(keys.pipeline)
-      if (previous) client.setQueryData(keys.pipeline, applyMove(previous, deal.id, stage, index, todayISO()))
+      if (previous)
+        client.setQueryData(keys.pipeline, applyMove(previous, deal.id, stage, index, todayISO()))
       return { previous }
     },
     onError: (_error, { deal }, context) => {

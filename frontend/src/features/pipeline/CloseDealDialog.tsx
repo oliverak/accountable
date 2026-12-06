@@ -7,7 +7,12 @@ import { TextAreaField } from '../../components/Fields'
 import { FormDialog } from '../../components/FormDialog'
 import { useToast } from '../../components/useToast'
 
-const schema = z.object({ closed_reason: z.string().trim().transform((v) => v || null) })
+const schema = z.object({
+  closed_reason: z
+    .string()
+    .trim()
+    .transform((v) => v || null),
+})
 type Values = z.input<typeof schema>
 type Output = z.output<typeof schema>
 
@@ -36,7 +41,9 @@ export function CloseDealDialog({ closing, onClose }: Props) {
         closing
           ? [
               'Close date set to today.',
-              won && closing.deal.main_contact_name ? `${closing.deal.main_contact_name} is now a customer.` : '',
+              won && closing.deal.main_contact_name
+                ? `${closing.deal.main_contact_name} is now a customer.`
+                : '',
               'Add a reason if you like.',
             ]
               .filter(Boolean)

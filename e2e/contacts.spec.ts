@@ -13,9 +13,13 @@ test('add contacts at each status and filter by status', async ({ page }) => {
   ]) {
     await page.getByRole('button', { name: 'Add contact' }).click()
     await dialog(page).getByLabel('Name').fill(name)
-    await dialog(page).getByLabel(/Email/).fill(`${name.split(' ')[0].toLowerCase()}@zephyr.example`)
+    await dialog(page)
+      .getByLabel(/Email/)
+      .fill(`${name.split(' ')[0].toLowerCase()}@zephyr.example`)
     await dialog(page).getByLabel('Status').selectOption({ label: status })
-    await dialog(page).getByLabel(/Organization/).selectOption({ label: 'Quillstone Software' })
+    await dialog(page)
+      .getByLabel(/Organization/)
+      .selectOption({ label: 'Quillstone Software' })
     await dialog(page).getByRole('button', { name: 'Add contact' }).click()
     await expectToast(page, `${name} added`)
     await expect(row(page, name)).toContainText(status)
@@ -32,13 +36,19 @@ test('add contacts at each status and filter by status', async ({ page }) => {
   expect(await firstColumn(page)).toContain('Lena Leadwell')
   await page.getByLabel('Status').selectOption('all')
   await page.getByRole('searchbox').fill('zephyr.example')
-  expect((await firstColumn(page)).sort()).toEqual(['Cara Custer', 'Lena Leadwell', 'Quinn Qualley'])
+  expect((await firstColumn(page)).sort()).toEqual([
+    'Cara Custer',
+    'Lena Leadwell',
+    'Quinn Qualley',
+  ])
 })
 
 test('edit a contact and it survives a reload', async ({ page }) => {
   await page.goto('/contacts')
   await page.getByRole('button', { name: 'Edit Lena Leadwell' }).click()
-  await dialog(page).getByLabel(/Job title/).fill('Head of Operations')
+  await dialog(page)
+    .getByLabel(/Job title/)
+    .fill('Head of Operations')
   await dialog(page).getByLabel('Status').selectOption('qualified')
   await dialog(page).getByRole('button', { name: 'Save changes' }).click()
   await expectToast(page, 'Changes saved')
@@ -56,7 +66,9 @@ test('the contact page shows organization, deals and timeline', async ({ page, r
   await expect(page.getByRole('heading', { level: 1, name: contact.name })).toBeVisible()
   await expect(page.getByRole('link', { name: contact.organization.name })).toBeVisible()
   await expect(page.getByRole('list', { name: 'Deals' })).toContainText(deal.name)
-  await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem')).toHaveCount(contact.timeline.length)
+  await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem')).toHaveCount(
+    contact.timeline.length,
+  )
 })
 
 test('deleting a contact keeps their deals', async ({ page, request }) => {

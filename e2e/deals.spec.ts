@@ -13,7 +13,9 @@ test('add a deal: stage probability and expected revenue fill in', async ({ page
   await dialog(page).getByLabel('Organization').selectOption({ label: 'Quillstone Software' })
   await dialog(page).getByLabel('Stage').selectOption('qualified')
   await dialog(page).getByLabel(/Value/).fill('12500')
-  await dialog(page).getByLabel(/Close date/).fill('2027-02-15')
+  await dialog(page)
+    .getByLabel(/Close date/)
+    .fill('2027-02-15')
   await dialog(page).getByLabel(/Value/).press('Enter')
   await expectToast(page, 'Quillstone data migration added')
   const added = row(page, 'Quillstone data migration')
@@ -35,10 +37,14 @@ test('search and sort deals', async ({ page }) => {
 
   await page.getByRole('searchbox').fill('')
   await page.getByRole('button', { name: /^Value/ }).click()
-  const values = (await page.locator('.data-table tbody tr td:nth-child(5)').allInnerTexts()).map(money)
+  const values = (await page.locator('.data-table tbody tr td:nth-child(5)').allInnerTexts()).map(
+    money,
+  )
   expect(values).toEqual([...values].sort((a, b) => a - b))
   await page.getByRole('button', { name: /^Value/ }).click()
-  const descending = (await page.locator('.data-table tbody tr td:nth-child(5)').allInnerTexts()).map(money)
+  const descending = (
+    await page.locator('.data-table tbody tr td:nth-child(5)').allInnerTexts()
+  ).map(money)
   expect(descending).toEqual([...descending].sort((a, b) => b - a))
 })
 
@@ -51,10 +57,14 @@ test('late deals carry a Late badge', async ({ page, request }) => {
   for (const deal of late) await expect(row(page, deal.name)).toContainText('Late')
 })
 
-test('closing a deal in the edit form asks for a reason and applies the rules', async ({ page, request }) => {
+test('closing a deal in the edit form asks for a reason and applies the rules', async ({
+  page,
+  request,
+}) => {
   const deals = await (await request.get('/api/deals')).json()
   const deal = deals.find(
-    (d: { stage: string; main_contact_id: number | null }) => d.stage === 'negotiation' && d.main_contact_id !== null,
+    (d: { stage: string; main_contact_id: number | null }) =>
+      d.stage === 'negotiation' && d.main_contact_id !== null,
   )
   await request.patch(`/api/contacts/${deal.main_contact_id}`, { data: { status: 'lead' } })
 
@@ -65,14 +75,18 @@ test('closing a deal in the edit form asks for a reason and applies the rules', 
   // C1: a closed deal's probability is fixed by its stage.
   await expect(dialog(page).getByLabel(/Probability/)).toHaveValue('100')
   await expect(dialog(page).getByLabel(/Probability/)).toBeDisabled()
-  await dialog(page).getByLabel(/Reason won/).fill('Strong references')
+  await dialog(page)
+    .getByLabel(/Reason won/)
+    .fill('Strong references')
   await dialog(page).getByRole('button', { name: 'Save changes' }).click()
   await expectToast(page, 'Changes saved')
 
   await expect(page.locator('.record-header')).toContainText('Won')
   await expect(page.locator('.details')).toContainText('Strong references')
   await expect(page.locator('.details')).toContainText('Dec 5, 2026')
-  await expect(page.getByRole('list', { name: 'Timeline' })).toContainText('Moved from Negotiation to Won')
+  await expect(page.getByRole('list', { name: 'Timeline' })).toContainText(
+    'Moved from Negotiation to Won',
+  )
 
   await page.getByRole('link', { name: deal.main_contact_name }).click()
   await expect(page.locator('.record-header')).toContainText('Customer')

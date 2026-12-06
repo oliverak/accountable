@@ -15,7 +15,11 @@ export function ActivityIcon({ type }: { type: ActivityType }) {
   const style = ACTIVITY_STYLE[type]
   const Icon = style.icon
   return (
-    <span className="type-icon" style={{ background: style.background, color: style.color }} title={style.label}>
+    <span
+      className="type-icon"
+      style={{ background: style.background, color: style.color }}
+      title={style.label}
+    >
       <Icon size={15} aria-hidden="true" />
       <span className="visually-hidden">{style.label}</span>
     </span>
@@ -52,27 +56,43 @@ export function Timeline({ activities, subject, showDeals = false }: Props) {
     <section className="tile">
       <header className="tile-header">
         <h2>Timeline</h2>
-        <button type="button" className="btn btn-primary btn-small" onClick={() => setLogging(true)}>
+        <button
+          type="button"
+          className="btn btn-primary btn-small"
+          onClick={() => setLogging(true)}
+        >
           Log activity
         </button>
       </header>
 
       {activities.length === 0 ? (
-        <EmptyState compact title="Nothing logged yet" text="Log a note, call or email to start the timeline." />
+        <EmptyState
+          compact
+          title="Nothing logged yet"
+          text="Log a note, call or email to start the timeline."
+        />
       ) : (
         <ol className="timeline" aria-label="Timeline">
           {activities.map((activity) => {
             const editable = activity.type !== 'stage_change'
             const due = activity.follow_up_date
             const days = due ? daysFrom(today, due) : 0
-            const dueState = activity.follow_up_done ? 'done' : days < 0 ? 'overdue' : days === 0 ? 'today' : 'upcoming'
+            const dueState = activity.follow_up_done
+              ? 'done'
+              : days < 0
+                ? 'overdue'
+                : days === 0
+                  ? 'today'
+                  : 'upcoming'
             return (
               <li key={activity.id}>
                 <ActivityIcon type={activity.type} />
                 <div>
                   <div className="text">{activity.description}</div>
                   <div className="meta">
-                    <time dateTime={activity.occurred_at}>{formatDateTime(activity.occurred_at)}</time>
+                    <time dateTime={activity.occurred_at}>
+                      {formatDateTime(activity.occurred_at)}
+                    </time>
                     {showDeals && activity.deal_id !== null ? (
                       <span>
                         on <Link to={`/deals/${activity.deal_id}`}>{activity.deal_name}</Link>

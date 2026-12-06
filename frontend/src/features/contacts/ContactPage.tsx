@@ -66,7 +66,9 @@ export function ContactPage() {
                 <dt>Organization</dt>
                 <dd>
                   {contact.organization ? (
-                    <Link to={`/organizations/${contact.organization.id}`}>{contact.organization.name}</Link>
+                    <Link to={`/organizations/${contact.organization.id}`}>
+                      {contact.organization.name}
+                    </Link>
                   ) : (
                     <span className="no-org">No organization</span>
                   )}
@@ -78,7 +80,9 @@ export function ContactPage() {
               </div>
               <div>
                 <dt>Email</dt>
-                <dd>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : none}</dd>
+                <dd>
+                  {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : none}
+                </dd>
               </div>
               <div>
                 <dt>Phone</dt>
@@ -91,13 +95,21 @@ export function ContactPage() {
             <header className="tile-header">
               <h2>Deals</h2>
               {contact.organization_id !== null ? (
-                <button type="button" className="btn btn-ghost btn-small" onClick={() => setAddingDeal(true)}>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-small"
+                  onClick={() => setAddingDeal(true)}
+                >
                   Add deal
                 </button>
               ) : null}
             </header>
             {contact.deals.length === 0 ? (
-              <EmptyState compact title="No deals yet" text="Deals where they are the main contact show here." />
+              <EmptyState
+                compact
+                title="No deals yet"
+                text="Deals where they are the main contact show here."
+              />
             ) : (
               <ul className="link-list" aria-label="Deals">
                 {contact.deals.map((d) => (
@@ -127,7 +139,10 @@ export function ContactPage() {
       <DealDialog
         open={addingDeal}
         onOpenChange={setAddingDeal}
-        initial={{ organization_id: String(contact.organization_id ?? ''), main_contact_id: String(contact.id) }}
+        initial={{
+          organization_id: String(contact.organization_id ?? ''),
+          main_contact_id: String(contact.id),
+        }}
       />
       <DeleteRecordDialog
         kind="contact"

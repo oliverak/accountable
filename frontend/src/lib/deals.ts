@@ -86,7 +86,10 @@ export interface BoardTotals {
 
 type DealFigures = Pick<Deal, 'stage' | 'value' | 'probability' | 'close_date'>
 
-export function boardTotals(columns: { stage: Stage; deals: DealFigures[] }[], today: string): BoardTotals {
+export function boardTotals(
+  columns: { stage: Stage; deals: DealFigures[] }[],
+  today: string,
+): BoardTotals {
   const open = columns.filter((c) => isOpen(c.stage)).flatMap((c) => c.deals)
   const totals = columnTotals(open)
   return {

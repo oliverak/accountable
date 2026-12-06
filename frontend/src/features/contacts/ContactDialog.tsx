@@ -44,7 +44,8 @@ export function ContactDialog({ open, onOpenChange, contact, initial }: Props) {
               email: contact.email ?? '',
               phone: contact.phone ?? '',
               job_title: contact.job_title ?? '',
-              organization_id: contact.organization_id === null ? '' : String(contact.organization_id),
+              organization_id:
+                contact.organization_id === null ? '' : String(contact.organization_id),
               status: contact.status,
             }
           : { ...emptyContact, ...initial }
@@ -68,7 +69,13 @@ export function ContactDialog({ open, onOpenChange, contact, initial }: Props) {
         <TextField name="job_title" label="Job title" optional />
         <SelectField name="status" label="Status" options={STATUS_OPTIONS} />
       </div>
-      <SelectField name="organization_id" label="Organization" optional options={orgOptions} placeholder="No organization" />
+      <SelectField
+        name="organization_id"
+        label="Organization"
+        optional
+        options={orgOptions}
+        placeholder="No organization"
+      />
     </FormDialog>
   )
 }

@@ -1,7 +1,22 @@
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import type { Dashboard } from '../../api/types'
 import { EmptyState } from '../../components/EmptyState'
-import { formatChange, formatMoney, formatMoneyShort, formatPercent, monthLong, monthShort } from '../../lib/format'
+import {
+  formatChange,
+  formatMoney,
+  formatMoneyShort,
+  formatPercent,
+  monthLong,
+  monthShort,
+} from '../../lib/format'
 import { ChartTooltipBox } from './ChartTooltip'
 
 const AXIS = { fill: 'rgba(205, 216, 219, 0.7)', fontSize: 11, fontFamily: 'var(--font-mono)' }
@@ -13,7 +28,10 @@ export function RevenueTile({ revenue, months }: Props) {
   const previous = revenue.previous
   const hasPrevious = previous.won_count + previous.lost_count > 0
   const nothingClosed = revenue.won_count + revenue.lost_count === 0
-  const peak = months.reduce((best, m, i) => (m.revenue_won > months[best].revenue_won ? i : best), 0)
+  const peak = months.reduce(
+    (best, m, i) => (m.revenue_won > months[best].revenue_won ? i : best),
+    0,
+  )
 
   return (
     <section className="tile tile-dark revenue-tile" aria-labelledby="revenue-title">
@@ -66,7 +84,11 @@ export function RevenueTile({ revenue, months }: Props) {
           </div>
 
           <div className="revenue-chart" aria-hidden="true">
-            <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 760, height: 230 }}>
+            <ResponsiveContainer
+              width="100%"
+              height={230}
+              initialDimension={{ width: 760, height: 230 }}
+            >
               <AreaChart data={months} margin={{ top: 22, right: 12, bottom: 0, left: 0 }}>
                 <defs>
                   <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
@@ -75,15 +97,29 @@ export function RevenueTile({ revenue, months }: Props) {
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke="rgba(205, 216, 219, 0.12)" />
-                <XAxis dataKey="month" tickFormatter={monthShort} tick={AXIS} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={formatMoneyShort} tick={AXIS} axisLine={false} tickLine={false} width={56} />
+                <XAxis
+                  dataKey="month"
+                  tickFormatter={monthShort}
+                  tick={AXIS}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tickFormatter={formatMoneyShort}
+                  tick={AXIS}
+                  axisLine={false}
+                  tickLine={false}
+                  width={56}
+                />
                 <Tooltip
                   cursor={{ stroke: 'rgba(205, 216, 219, 0.35)' }}
                   content={({ active, payload }) =>
                     active && payload?.length ? (
                       <ChartTooltipBox
                         title={monthLong(String(payload[0].payload.month))}
-                        rows={[{ label: 'Revenue won', value: formatMoney(Number(payload[0].value)) }]}
+                        rows={[
+                          { label: 'Revenue won', value: formatMoney(Number(payload[0].value)) },
+                        ]}
                       />
                     ) : null
                   }
@@ -97,9 +133,25 @@ export function RevenueTile({ revenue, months }: Props) {
                   dot={false}
                   activeDot={{ r: 5, stroke: '#073B4C', strokeWidth: 2, fill: '#06D6A0' }}
                   isAnimationActive={false}
-                  label={({ x, y, index }: { x?: number | string; y?: number | string; index?: number }) =>
+                  label={({
+                    x,
+                    y,
+                    index,
+                  }: {
+                    x?: number | string
+                    y?: number | string
+                    index?: number
+                  }) =>
                     index === peak && months[peak].revenue_won > 0 ? (
-                      <text x={x} y={Number(y) - 10} textAnchor="middle" fill="#fff" fontSize={12} fontWeight={600} fontFamily="var(--font-mono)">
+                      <text
+                        x={x}
+                        y={Number(y) - 10}
+                        textAnchor="middle"
+                        fill="#fff"
+                        fontSize={12}
+                        fontWeight={600}
+                        fontFamily="var(--font-mono)"
+                      >
                         {formatMoneyShort(months[peak].revenue_won)}
                       </text>
                     ) : (

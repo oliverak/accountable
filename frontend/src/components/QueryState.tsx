@@ -10,7 +10,11 @@ export function Loading({ label = 'Loading' }: { label?: string }) {
   )
 }
 
-type LoadErrorProps = { error: unknown; onRetry: () => void; notFound?: { what: string; backTo: string; backLabel: string } }
+type LoadErrorProps = {
+  error: unknown
+  onRetry: () => void
+  notFound?: { what: string; backTo: string; backLabel: string }
+}
 
 /** A failed load: "not found" for a missing record, otherwise the reason and a retry. */
 export function LoadError({ error, onRetry, notFound }: LoadErrorProps) {

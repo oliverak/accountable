@@ -60,7 +60,12 @@ describe('FormDialog', () => {
     await user.type(screen.getByLabelText('Name'), 'Acme')
     await user.type(screen.getByLabelText(/Website/), 'acme.com{Enter}')
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
-    expect(onSubmit.mock.calls[0][0]).toEqual({ name: 'Acme', website: 'https://acme.com', industry: null, notes: null })
+    expect(onSubmit.mock.calls[0][0]).toEqual({
+      name: 'Acme',
+      website: 'https://acme.com',
+      industry: null,
+      notes: null,
+    })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
@@ -90,9 +95,11 @@ describe('FormDialog', () => {
   })
 
   it('shows server field errors under the right field and keeps the dialog open', async () => {
-    const onSubmit = vi.fn().mockRejectedValue(
-      new ApiError(422, 'Some fields need attention', { website: 'Website already used' }),
-    )
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValue(
+        new ApiError(422, 'Some fields need attention', { website: 'Website already used' }),
+      )
     const { user } = await openDialog(onSubmit)
     await user.type(screen.getByLabelText('Name'), 'Acme')
     await user.type(screen.getByLabelText(/Website/), 'acme.com{Enter}')

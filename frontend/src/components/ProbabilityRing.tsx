@@ -24,7 +24,15 @@ export function ProbabilityRing({ probability }: { probability: number }) {
         strokeDasharray={`${arc} ${CIRCUMFERENCE}`}
         transform="rotate(-90 20 20)"
       />
-      <text x="20" y="24" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="10" fontWeight="600" fill="var(--ink)">
+      <text
+        x="20"
+        y="24"
+        textAnchor="middle"
+        fontFamily="var(--font-mono)"
+        fontSize="10"
+        fontWeight="600"
+        fill="var(--ink)"
+      >
         {probability}%
       </text>
     </svg>

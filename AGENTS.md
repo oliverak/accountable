@@ -15,6 +15,14 @@ Read only the current change's folder, the one named after the branch you're on.
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Testing
+## Checks and testing
 
-Run `npm test` from the repo root before you call work done. It runs, in order, the backend unit tests (pytest), the frontend unit tests (Vitest) and the end-to-end tests (Playwright, which start the app on ports 8001/5174 with their own database). It stops at the first failing suite and exits non-zero if any test fails. It must pass.
+Run `npm run check` from the repo root before you call work done. It must pass. It runs, stopping at the first failure:
+
+- formatting: Prettier (frontend, e2e) and `ruff format` (backend)
+- linting: ESLint with the recommended TypeScript, React Hooks and jsx-a11y rules, and `ruff check`; both cap cyclomatic complexity at 15 per function
+- types: `tsc` (frontend) and `ty` (backend)
+- secrets: gitleaks over the git history and the working tree (the git-ignored `.env` is allowed)
+- `npm test`: pytest and Vitest, each with at least 80% coverage, then Playwright end to end (ports 8001/5174, own database)
+
+`npm run check:quick` runs the same without the end-to-end tests, for fast feedback while working. Claude Code runs it when you finish a turn (`.claude/hooks/check-on-stop.mjs`) and sends a failure back once to fix. A lefthook pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks; never skip it with `--no-verify`. Never change `.env`: a Claude Code hook blocks it (also any shell command that names it), so ask the user. `npm run format` fixes formatting. Fix what the checks find; never weaken a rule, threshold or test to make them pass, and ask first if a rule doesn't suit.

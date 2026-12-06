@@ -40,10 +40,16 @@ const path: Record<RecordKind, string> = {
 // ---------- queries ----------
 
 export const useOrganizations = () =>
-  useQuery({ queryKey: keys.organizations, queryFn: () => api.get<Organization[]>('/organizations') })
+  useQuery({
+    queryKey: keys.organizations,
+    queryFn: () => api.get<Organization[]>('/organizations'),
+  })
 
 export const useOrganization = (id: number) =>
-  useQuery({ queryKey: keys.organization(id), queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`) })
+  useQuery({
+    queryKey: keys.organization(id),
+    queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`),
+  })
 
 export const useContacts = (status?: ContactStatus) =>
   useQuery({
@@ -54,7 +60,8 @@ export const useContacts = (status?: ContactStatus) =>
 export const useContact = (id: number) =>
   useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<ContactDetail>(`/contacts/${id}`) })
 
-export const useDeals = () => useQuery({ queryKey: keys.deals, queryFn: () => api.get<Deal[]>('/deals') })
+export const useDeals = () =>
+  useQuery({ queryKey: keys.deals, queryFn: () => api.get<Deal[]>('/deals') })
 
 export const useDeal = (id: number) =>
   useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<DealDetail>(`/deals/${id}`) })
@@ -64,7 +71,11 @@ export const usePipeline = () =>
 
 export const useDashboard = () =>
   // D7: figures are recomputed on every visit.
-  useQuery({ queryKey: keys.dashboard, queryFn: () => api.get<Dashboard>('/dashboard'), staleTime: 0 })
+  useQuery({
+    queryKey: keys.dashboard,
+    queryFn: () => api.get<Dashboard>('/dashboard'),
+    staleTime: 0,
+  })
 
 export const useDeleteImpact = (kind: RecordKind, id: number | null) =>
   useQuery({
@@ -90,15 +101,24 @@ export const useUpdateOrganization = () =>
     api.patch<Organization>(`/organizations/${id}`, body),
   )
 
-export const useCreateContact = () => useChange((body: ContactInput) => api.post<Contact>('/contacts', body))
+export const useCreateContact = () =>
+  useChange((body: ContactInput) => api.post<Contact>('/contacts', body))
 export const useUpdateContact = () =>
-  useChange(({ id, ...body }: Partial<ContactInput> & { id: number }) => api.patch<Contact>(`/contacts/${id}`, body))
+  useChange(({ id, ...body }: Partial<ContactInput> & { id: number }) =>
+    api.patch<Contact>(`/contacts/${id}`, body),
+  )
 
 export const useCreateDeal = () => useChange((body: DealInput) => api.post<Deal>('/deals', body))
 export const useUpdateDeal = () =>
-  useChange(({ id, ...body }: Partial<DealInput> & { id: number }) => api.patch<Deal>(`/deals/${id}`, body))
+  useChange(({ id, ...body }: Partial<DealInput> & { id: number }) =>
+    api.patch<Deal>(`/deals/${id}`, body),
+  )
 
-const plural: Record<RecordKind, string> = { organization: 'organizations', contact: 'contacts', deal: 'deals' }
+const plural: Record<RecordKind, string> = {
+  organization: 'organizations',
+  contact: 'contacts',
+  deal: 'deals',
+}
 
 /**
  * Deleting refreshes everything except the deleted record itself, which would
@@ -110,7 +130,8 @@ export function useDeleteRecord(kind: RecordKind) {
     mutationFn: (id: number) => api.delete(`${path[kind]}/${id}`),
     onSuccess: (_result, id) => {
       const isGone = (key: readonly unknown[]) =>
-        (key[0] === plural[kind] && key[1] === id) || (key[0] === 'delete-impact' && key[1] === kind && key[2] === id)
+        (key[0] === plural[kind] && key[1] === id) ||
+        (key[0] === 'delete-impact' && key[1] === kind && key[2] === id)
       setTimeout(() => {
         client.removeQueries({ predicate: (query) => isGone(query.queryKey) })
       }, 1000)
@@ -119,7 +140,8 @@ export function useDeleteRecord(kind: RecordKind) {
   })
 }
 
-export const useCreateActivity = () => useChange((body: ActivityInput) => api.post<Activity>('/activities', body))
+export const useCreateActivity = () =>
+  useChange((body: ActivityInput) => api.post<Activity>('/activities', body))
 export const useUpdateActivity = () =>
   useChange(({ id, ...body }: Partial<ActivityInput> & { id: number }) =>
     api.patch<Activity>(`/activities/${id}`, body),
